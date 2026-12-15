@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,7 +169,7 @@ occupies about 8 GB.</p>
 <span><span class="fu"><a href="../reference/l0glmMetrics.html">l0glmMetrics</a></span><span class="op">(</span><span class="va">fit</span>, beta_true<span class="op">=</span><span class="va">beta</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gic"</span>, <span class="st">"TP"</span>, <span class="st">"FP"</span>, <span class="st">"FN"</span>, <span class="st">"TN"</span>, <span class="st">"F1_score"</span>, <span class="st">"MCC"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 <!-- BEGIN million-screening-summary -->
 <p>The default L0glm fit with ISIS recovers <strong>46 true effects with
-no false positives</strong> in <strong>3.61 s</strong> using eight
+no false positives</strong> in <strong>2.69 s</strong> using eight
 physical cores. Five-fold-CV LASSO on the unscreened design takes
 <strong>205.98 s</strong> and recovers 42 true effects with 373 false
 positives. The <a href="performance.html#one-million-predictor-example">benchmark
@@ -193,15 +193,15 @@ top 100 predictors. Screening-only median timings over three runs:</p>
 <tr class="odd">
 <td>
 <code><a href="../reference/sisGLM.html">sisGLM()</a></code>, eight physical cores</td>
-<td align="right">0.53</td>
+<td align="right">0.39</td>
 </tr>
 <tr class="even">
 <td><code>sisGLM(nthreads=1)</code></td>
-<td align="right">1.81</td>
+<td align="right">1.36</td>
 </tr>
 <tr class="odd">
 <td>SIS Gaussian screen (<code>obtain.ix0</code>)</td>
-<td align="right">4.64</td>
+<td align="right">4.50</td>
 </tr>
 </tbody>
 </table>
@@ -209,7 +209,7 @@ top 100 predictors. Screening-only median timings over three runs:</p>
 subsequent LASSO fit. Gaussian correlation ranks are scale invariant, so
 redundant standardization is omitted.</p>
 <!-- BEGIN screening-speed -->
-<p>The OpenMP screen is <strong>8.8 times faster</strong> on this
+<p>The OpenMP screen is <strong>11.5 times faster</strong> on this
 machine. <!-- END screening-speed --></p>
 <p>Complete screening-and-selection pipelines were timed separately on
 the <strong>same million-predictor simulation as the homepage</strong>.
@@ -257,7 +257,7 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">1000000</td>
 <td>SIS</td>
 <td>SIS::SIS + BIC LASSO</td>
-<td align="right">9.05</td>
+<td align="right">10.61</td>
 <td align="right">6351</td>
 <td align="right">25</td>
 <td align="right">73</td>
@@ -268,8 +268,8 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">1000000</td>
 <td>SIS</td>
 <td>l0glmFit, GIC preset</td>
-<td align="right">0.63</td>
-<td align="right">4660</td>
+<td align="right">0.42</td>
+<td align="right">4673</td>
 <td align="right">25</td>
 <td align="right">0</td>
 <td align="right">0.588</td>
@@ -279,7 +279,7 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">1000000</td>
 <td>SIS</td>
 <td>sparseGLM LASSO, BIC grid</td>
-<td align="right">3.44</td>
+<td align="right">3.07</td>
 <td align="right">6325</td>
 <td align="right">25</td>
 <td align="right">73</td>
@@ -290,7 +290,7 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">1000000</td>
 <td>SIS</td>
 <td>sparseGLM relaxed LASSO, BIC grid</td>
-<td align="right">3.21</td>
+<td align="right">2.85</td>
 <td align="right">4952</td>
 <td align="right">25</td>
 <td align="right">16</td>
@@ -301,18 +301,18 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">1000000</td>
 <td>ISIS</td>
 <td>l0glmFit, GIC preset</td>
-<td align="right">2.72</td>
-<td align="right">4198</td>
-<td align="right">46</td>
+<td align="right">1.88</td>
+<td align="right">4242</td>
+<td align="right">42</td>
 <td align="right">1</td>
-<td align="right">0.860</td>
-<td align="right">0.866</td>
+<td align="right">0.816</td>
+<td align="right">0.827</td>
 </tr>
 <tr class="even">
 <td align="right">1000000</td>
 <td>ISIS</td>
 <td>sparseGLM LASSO, BIC grid</td>
-<td align="right">7.50</td>
+<td align="right">6.71</td>
 <td align="right">7747</td>
 <td align="right">41</td>
 <td align="right">329</td>
@@ -323,7 +323,7 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">1000000</td>
 <td>ISIS</td>
 <td>sparseGLM relaxed LASSO, BIC grid</td>
-<td align="right">7.74</td>
+<td align="right">7.01</td>
 <td align="right">7504</td>
 <td align="right">46</td>
 <td align="right">312</td>
@@ -334,7 +334,7 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">5000</td>
 <td>ISIS</td>
 <td>SIS::SIS + BIC LASSO</td>
-<td align="right">42.97</td>
+<td align="right">43.38</td>
 <td align="right">4388</td>
 <td align="right">47</td>
 <td align="right">52</td>
@@ -345,18 +345,18 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">5000</td>
 <td>ISIS</td>
 <td>l0glmFit, GIC preset</td>
-<td align="right">0.08</td>
-<td align="right">3714</td>
-<td align="right">45</td>
+<td align="right">0.09</td>
+<td align="right">3752</td>
+<td align="right">42</td>
 <td align="right">0</td>
-<td align="right">0.857</td>
-<td align="right">0.865</td>
+<td align="right">0.824</td>
+<td align="right">0.835</td>
 </tr>
 <tr class="even">
 <td align="right">5000</td>
 <td>ISIS</td>
 <td>sparseGLM LASSO, BIC grid</td>
-<td align="right">0.25</td>
+<td align="right">0.31</td>
 <td align="right">5217</td>
 <td align="right">50</td>
 <td align="right">121</td>
@@ -367,7 +367,7 @@ include screening and variable selection for each fitted model.</p>
 <td align="right">5000</td>
 <td>ISIS</td>
 <td>sparseGLM relaxed LASSO, BIC grid</td>
-<td align="right">0.29</td>
+<td align="right">0.28</td>
 <td align="right">3931</td>
 <td align="right">46</td>
 <td align="right">23</td>

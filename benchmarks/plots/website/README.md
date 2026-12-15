@@ -2,8 +2,7 @@ These measured examples supply the README and pkgdown tutorials. Install the
 checkout of L0glm you want to measure, and run the scripts with that installation
 first on the R library path.
 
-The million-predictor runs use L0glm 0.2.0.9002 at fitter revision
-[`07af781`](https://github.com/tomwenseleers/L0glm/commit/07af781).
+The million-predictor and L0glm deconvolution runs use L0glm 0.2.0.9007.
 See [`sessionInfo.txt`](sessionInfo.txt) for R and dependency versions.
 
 From the repository root, run:

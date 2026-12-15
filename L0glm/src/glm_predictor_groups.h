@@ -15,6 +15,7 @@ inline bool group_rowaug(const DenseDesign& X,const State& s,const std::vector<i
  return nonzero<.1*size;
 }
 
+// Thread-safe standard-C++ log-likelihood kernels (safe inside OpenMP channel regions).
 inline double group_loglik(const Family& f,const State& s,int kind,const VectorXd& eta) {
  if(kind==7)return NA_REAL;
  long double value=0;
@@ -23,12 +24,39 @@ inline double group_loglik(const Family& f,const State& s,int kind,const VectorX
   double term=0;
   switch(kind) {
    case 0:term=-.5*(std::log(2*M_PI*phi)-std::log(w)+w*(y-mu)*(y-mu)/phi);break;
-   case 1:term=w*R::dpois(std::nearbyint(y),mu,true);break;
-   case 2:term=R::dbinom(std::nearbyint(w*y),std::nearbyint(w),mu,true);break;
-   case 3:term=w*R::dgamma(y,1/phi,mu*phi,true);break;
+   case 1:{
+    const double k=std::nearbyint(y);
+    if(k<0||!(mu>=0)){term=R_NegInf;break;}
+    if(mu==0){term=(k==0)?0:R_NegInf;break;}
+    term=w*((k==0?0:k*std::log(mu))-mu-std::lgamma(k+1));
+    break;
+   }
+   case 2:{
+    const double m=std::nearbyint(w),k=std::nearbyint(w*y);
+    if(k<0||k>m||!(mu>=0&&mu<=1)){term=R_NegInf;break;}
+    const double lc=std::lgamma(m+1)-std::lgamma(k+1)-std::lgamma(m-k+1);
+    if(mu==0){term=(k==0)?0:R_NegInf;break;}
+    if(mu==1){term=(k==m)?0:R_NegInf;break;}
+    term=lc+(k>0?k*std::log(mu):0)+(k<m?(m-k)*std::log1p(-mu):0);
+    break;
+   }
+   case 3:{
+    if(!(y>0&&mu>0&&phi>0)){term=R_NegInf;break;}
+    const double shape=1/phi;
+    term=w*(shape*std::log(shape/mu)-std::lgamma(shape)+(shape-1)*std::log(y)-shape*y/mu);
+    break;
+   }
    case 4:term=-.5*w*(std::log(2*M_PI*phi*y*y*y)+(y-mu)*(y-mu)/(phi*y*mu*mu));break;
-   case 5:term=w*R::dnbinom_mu(y,f.theta,mu,true);break;
-   case 6:term=w*((y==0?0:y*std::log(mu))-mu-R::lgammafn(y+1))/phi;break;
+   case 5:{
+    const double th=f.theta;
+    if(y<0||!(th>0&&mu>=0)){term=R_NegInf;break;}
+    if(mu==0){term=(y==0)?0:R_NegInf;break;}
+    const double s_th=th+mu;
+    term=w*(std::lgamma(y+th)-std::lgamma(th)-std::lgamma(y+1)
+            +th*std::log(th/s_th)+(y>0?y*std::log(mu/s_th):0));
+    break;
+   }
+   case 6:term=w*((y==0?0:y*std::log(mu))-mu-std::lgamma(y+1))/phi;break;
   }
   value+=term;
  }

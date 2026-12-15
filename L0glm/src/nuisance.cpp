@@ -13,7 +13,7 @@
 #include <L0glm/nuisance.h>
 #include "boundary.h"
 using Eigen::MatrixXd;using Eigen::VectorXd;
-inline double sx_b_loss(const VectorXd& y,const VectorXd& mu,const VectorXd& prior) {
+inline double sx_b_loss(const Eigen::Ref<const VectorXd>& y,const Eigen::Ref<const VectorXd>& mu,const Eigen::Ref<const VectorXd>& prior) {
   double value=0;
   for(int i=0;i<y.size();++i) if(prior[i]>0) {
     if(mu[i]<0 || (y[i]>0 && mu[i]<=0) || !std::isfinite(mu[i])) return INFINITY;
@@ -105,9 +105,11 @@ static Rcpp::List nuisance_poisson_impl(const Eigen::Map<Eigen::MatrixXd>& B,con
       for(int attempt=0;attempt<2 && !accepted;++attempt) {
         if(attempt) for(int j=0;j<q;++j)
           proposal[j]=G(j,j)>0 ? std::max(0.0,a[j]-gradient[j]/G(j,j)) : a[j];
+        const VectorXd step = proposal - a;
+        const VectorXd dmu = sparse_gram ? VectorXd(sparse_B * step) : VectorXd(B * step);
         double fraction=1;
         for(int half=0;half<35;++half) {
-          next=a+fraction*(proposal-a);pred=signal+B*next;
+          next=a+fraction*step;pred=mu+fraction*dmu;
           const double value=sx_b_loss(y,pred,prior);
           if(std::isfinite(value) && value<=old+1e-12*std::max(1.0,std::abs(old))) {
             accepted=true;old=value;break;

@@ -38,16 +38,20 @@ ConstVector sis_vector(SEXP x) {
 struct SisContext {
   ConstMatrix score, weight, nuisance, correction, probability, means, basis;
   ConstVector inverse, e, prefix;
+  VectorXd wn;
   const int *rows, *groups;
   int n, r, q;
-  bool cox, multinomial, one_sided;
+  bool cox, multinomial, one_sided, identity_rows;
   SisContext(const List& x) : score(sis_matrix(x["score"])), weight(sis_matrix(x["weight"])),
     nuisance(sis_matrix(x["nuisance"])), correction(sis_matrix(x["correction"])),
     probability(sis_matrix(x["probability"])), means(sis_matrix(x["means"])), basis(sis_matrix(x["basis"])),
     inverse(sis_vector(x["inverse"])), e(sis_vector(x["e"])), prefix(sis_vector(x["prefix"])),
     rows(INTEGER(x["rows"])), groups(INTEGER(x["groups"])), n(score.rows()), r(score.cols()),
     q(nuisance.cols()), cox(as<bool>(x["cox"])),
-    multinomial(as<bool>(x["multinomial"])), one_sided(as<bool>(x["one_sided"])) {}
+    multinomial(as<bool>(x["multinomial"])), one_sided(as<bool>(x["one_sided"])), identity_rows(true) {
+    for (int i=0;i<n;++i) if (rows[i]!=i+1) { identity_rows=false; break; }
+    if (r>=1 && q>=1) wn = weight.col(0).cwiseProduct(nuisance.col(0));
+  }
 };
 
 struct SisFeature {
@@ -132,13 +136,64 @@ struct SisFeature {
 };
 
 // The common single-response/null-intercept case needs only scalar reductions.
+// Fast branch-free contiguous loop enables SIMD FMA auto-vectorisation.
 std::pair<double,int> sis_scalar(const SisContext& c,const double* x,const int* rows=nullptr) {
+  const int n=c.n;
+  const double* sc=c.score.data();
+  const double* wt=c.weight.data();
   double U=0,I=0,A=0;
-  for (int i=0;i<c.n;++i) {
-    const double v=x[rows?rows[i]:c.rows[i]-1];
-    if (!std::isfinite(v)) throw std::runtime_error("X must contain only finite values.");
-    U+=v*c.score(i,0); I+=v*v*c.weight(i,0);
-    if (c.q) A+=v*c.weight(i,0)*c.nuisance(i,0);
+  if (!rows && c.identity_rows) {
+    if (c.q) {
+      const double* wn=c.wn.data();
+      for (int i=0;i<n;++i) {
+        const double v=x[i];
+        U+=v*sc[i]; I+=v*v*wt[i]; A+=v*wn[i];
+      }
+    } else {
+      for (int i=0;i<n;++i) {
+        const double v=x[i];
+        U+=v*sc[i]; I+=v*v*wt[i];
+      }
+    }
+    if (!std::isfinite(U)||!std::isfinite(I)||!std::isfinite(A)) {
+      for (int i=0;i<n;++i) if (!std::isfinite(x[i]))
+        throw std::runtime_error("X must contain only finite values.");
+    }
+  } else if (rows) {
+    if (c.q) {
+      const double* wn=c.wn.data();
+      for (int i=0;i<n;++i) {
+        const double v=x[rows[i]];
+        U+=v*sc[i]; I+=v*v*wt[i]; A+=v*wn[i];
+      }
+    } else {
+      for (int i=0;i<n;++i) {
+        const double v=x[rows[i]];
+        U+=v*sc[i]; I+=v*v*wt[i];
+      }
+    }
+    if (!std::isfinite(U)||!std::isfinite(I)||!std::isfinite(A)) {
+      for (int i=0;i<n;++i) if (!std::isfinite(x[rows[i]]))
+        throw std::runtime_error("X must contain only finite values.");
+    }
+  } else {
+    const int* r=c.rows;
+    if (c.q) {
+      const double* wn=c.wn.data();
+      for (int i=0;i<n;++i) {
+        const double v=x[r[i]-1];
+        U+=v*sc[i]; I+=v*v*wt[i]; A+=v*wn[i];
+      }
+    } else {
+      for (int i=0;i<n;++i) {
+        const double v=x[r[i]-1];
+        U+=v*sc[i]; I+=v*v*wt[i];
+      }
+    }
+    if (!std::isfinite(U)||!std::isfinite(I)||!std::isfinite(A)) {
+      for (int i=0;i<n;++i) if (!std::isfinite(x[r[i]-1]))
+        throw std::runtime_error("X must contain only finite values.");
+    }
   }
   const double cutoff=I*1e-12;
   if (c.q) { U-=A*c.correction(0,0); I-=A*A*c.inverse[0]; }
@@ -149,7 +204,8 @@ std::pair<double,int> sis_scalar(const SisContext& c,const double* x,const int* 
 struct SisResults {
   using Entry=std::pair<double,int>;
   using Heap=std::priority_queue<Entry,std::vector<Entry>,std::greater<Entry>>;
-  std::vector<Heap> heaps;
+  struct alignas(64) PaddedHeap { Heap heap; };
+  std::vector<PaddedHeap> heaps;
   NumericVector statistics;
   IntegerVector signs;
   double* statistic_data;
@@ -165,11 +221,11 @@ struct SisResults {
   void add(int thread,int j,const std::pair<double,int>& result) {
     if (!std::isfinite(result.first)||result.first<0) throw std::runtime_error("Undefined screening statistic.");
     if (full) { statistic_data[j]=result.first; sign_data[j]=result.second; }
-    retain(heaps[thread],{result.first,-j});
+    retain(heaps[thread].heap,{result.first,-j});
   }
   List finish(int threads) {
     Heap heap;
-    for (auto& local:heaps) while (!local.empty()) {retain(heap,local.top());local.pop();}
+    for (auto& slot:heaps) while (!slot.heap.empty()) {retain(heap,slot.heap.top());slot.heap.pop();}
     IntegerVector indices(count);NumericVector top(count);
     for (int i=count-1;i>=0;--i) {indices[i]=1-heap.top().second;top[i]=heap.top().first;heap.pop();}
     return List::create(_["indices"]=indices,_["top_statistics"]=top,
@@ -354,24 +410,34 @@ List sis_bed_score_cpp(std::string path,int n,int p,IntegerVector samples,
             }
             mean=observed?sum/observed:0;
           }
-          const double lookup[4]={2,mean,1,0};double U=0,I=0,A=0;
-          feature.reset();
-          for(int i=0;i<c.n;++i) {
-            const int r=rows[c.rows[i]-1]-1;
-            const int code=(column[r/4]>>(2*(r%4)))&3;
-            if(code==1&&!mean_impute)throw std::runtime_error("Missing genotypes require missing=mean.");
-            const double v=lookup[code];
-            if(scalar) {
-              U+=v*c.score(i,0);I+=v*v*c.weight(i,0);
-              if(c.q)A+=v*c.weight(i,0)*c.nuisance(i,0);
-            } else feature.add(i,v);
-          }
-          if(scalar) {
+          const double lookup[4]={2,mean,1,0};
+          if (scalar) {
+            double U=0,I=0,A=0;
+            const double* sc=c.score.data();
+            const double* wt=c.weight.data();
+            const double* wn=c.q?c.wn.data():nullptr;
+            for (int i=0;i<c.n;++i) {
+              const int r=rows[c.rows[i]-1]-1;
+              const int code=(column[r/4]>>(2*(r%4)))&3;
+              if (code==1&&!mean_impute)throw std::runtime_error("Missing genotypes require missing=mean.");
+              const double v=lookup[code];
+              U+=v*sc[i];I+=v*v*wt[i];
+              if (wn)A+=v*wn[i];
+            }
             const double cutoff=I*1e-12;
-            if(c.q) {U-=A*c.correction(0,0);I-=A*A*c.inverse[0];}
+            if (c.q) {U-=A*c.correction(0,0);I-=A*A*c.inverse[0];}
             const double u=c.one_sided?std::max(0.0,U):U;
             result.add(thread,first+j,{I>cutoff?u*u/I:0,(U>0)-(U<0)});
-          } else result.add(thread,first+j,feature.finish());
+          } else {
+            feature.reset();
+            for (int i=0;i<c.n;++i) {
+              const int r=rows[c.rows[i]-1]-1;
+              const int code=(column[r/4]>>(2*(r%4)))&3;
+              if (code==1&&!mean_impute)throw std::runtime_error("Missing genotypes require missing=mean.");
+              feature.add(i,lookup[code]);
+            }
+            result.add(thread,first+j,feature.finish());
+          }
         }
       } catch(...) {errors[thread]=std::current_exception();}
     }

@@ -6,10 +6,10 @@ SIS retains 288 candidates. Complete ISIS uses the GIC-based batch, up to ten ro
 
 | Screening threads | SIS seconds (median of 5) | SIS speedup | ISIS + L0glm seconds (median of 3) | ISIS speedup |
 |---:|---:|---:|---:|---:|
-| 1 | 1.77 | 1.00 | 12.08 | 1.00 |
-| 2 | 1.50 | 1.18 | 11.22 | 1.08 |
-| 4 | 0.84 | 2.11 | 6.36 | 1.90 |
-| 8 | 0.44 | 4.02 | 3.79 | 3.19 |
+| 1 | 1.07 | 1.00 | 8.22 | 1.00 |
+| 2 | 0.83 | 1.29 | 6.58 | 1.25 |
+| 4 | 0.47 | 2.28 | 4.15 | 1.98 |
+| 8 | 0.28 | 3.82 | 2.50 | 3.29 |
 
 Every tested score, sign, rank, coefficient and ISIS history agrees exactly across thread counts. The original-dimension sparse coefficients are retained. All fits give GIC 4195.01, F1 0.868 and MCC 0.876.
 

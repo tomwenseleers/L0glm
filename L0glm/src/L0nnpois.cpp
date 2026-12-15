@@ -158,15 +158,29 @@ inline VectorXd init_start_dense(const Map<MatrixXd>& X, const VectorXd& y,
   VectorXd denom = penalty;
   for (int j = 0; j < q; ++j) numer[j] = penalty[j] * prior_mean[j];
 
+  VectorXd w_vec(n), wz_vec(n);
   for (int i = 0; i < n; ++i) {
     const double w = prior_weights[i] / mu[i];
-    if (!finite_pos(w)) continue;
-    const double z = y[i] - offset[i];
-    for (int j = 0; j < q; ++j) {
-      const double x = X(i, vars[j]);
-      numer[j] += w * x * z;
-      denom[j] += w * x * x;
+    if (finite_pos(w)) {
+      w_vec[i] = w;
+      wz_vec[i] = w * (y[i] - offset[i]);
+    } else {
+      w_vec[i] = 0.0;
+      wz_vec[i] = 0.0;
     }
+  }
+  const double* wp = w_vec.data();
+  const double* wzp = wz_vec.data();
+  for (int j = 0; j < q; ++j) {
+    const double* xj = X.col(vars[j]).data();
+    double num = numer[j], den = denom[j];
+    for (int i = 0; i < n; ++i) {
+      const double x = xj[i];
+      num += x * wzp[i];
+      den += x * x * wp[i];
+    }
+    numer[j] = num;
+    denom[j] = den;
   }
 
   VectorXd beta(q);

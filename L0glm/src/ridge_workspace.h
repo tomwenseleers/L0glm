@@ -22,12 +22,55 @@ template<class Matrix> struct RidgeWorkspace {
   template<class Design> bool update(const Design& X,const std::vector<int>& selected_rows,
       const std::vector<int>& selected_columns,const Eigen::VectorXd& weights,
       const Eigen::VectorXd& scale,const Eigen::VectorXd& z,bool inverse=false) {
-    const bool same=ready&&rows==selected_rows&&columns==selected_columns&&
-      scales.size()==scale.size()&&(scales.array()==scale.array()).all()&&inverse_scale==inverse;
-    const bool same_weights=same&&last_weights.size()==weights.size()&&
+    const bool same_rows=ready&&rows==selected_rows&&inverse_scale==inverse;
+    const bool same=same_rows&&columns==selected_columns&&
+      scales.size()==scale.size()&&(scales.array()==scale.array()).all();
+    const bool same_weights=same_rows&&last_weights.size()==weights.size()&&
       (last_weights.array()==weights.array()).all();
-    const bool same_response=same&&last_response.size()==z.size()&&
+    const bool same_response=same_rows&&last_response.size()==z.size()&&
       (last_response.array()==z.array()).all();
+    // Fast principal-submatrix slicing when the dense active set shrinks with unchanged weights.
+    if constexpr(std::is_same_v<Matrix,Eigen::MatrixXd>) {
+      if(!same&&same_weights&&!selected_columns.empty()&&selected_columns.size()<=columns.size()) {
+        std::vector<int> pos(selected_columns.size(),-1);
+        std::size_t prev=0;bool is_subset=true;
+        for(std::size_t j=0;j<selected_columns.size();++j) {
+          const int col=selected_columns[j];
+          while(prev<columns.size()&&columns[prev]<col)++prev;
+          if(prev>=columns.size()||columns[prev]!=col||scales[prev]!=scale[j]){is_subset=false;break;}
+          pos[j]=static_cast<int>(prev);
+        }
+        if(is_subset) {
+          const int p_new=static_cast<int>(selected_columns.size());
+          Matrix new_A(A.rows(),p_new);
+          for(int j=0;j<p_new;++j)new_A.col(j)=A.col(pos[j]);
+          A.swap(new_A);
+          if(gram_ready) {
+            Matrix new_G=Matrix::Zero(p_new,p_new);
+            if(lower_gram) {
+              for(int j=0;j<p_new;++j)for(int k=0;k<=j;++k)new_G(j,k)=base_gram(pos[j],pos[k]);
+            }else {
+              for(int j=0;j<p_new;++j)for(int k=0;k<p_new;++k)new_G(j,k)=base_gram(pos[j],pos[k]);
+            }
+            base_gram.swap(new_G);
+          }
+          if(rhs_ready&&same_response) {
+            Eigen::VectorXd new_rhs(p_new);
+            for(int j=0;j<p_new;++j)new_rhs[j]=base_rhs[pos[j]];
+            base_rhs.swap(new_rhs);
+          }else {
+            rhs_ready=false;
+            if(!same_response) {
+              response.resize(rows.size());
+              for(int i=0;i<(int)rows.size();++i)response[i]=z[rows[i]]*std::sqrt(weights[rows[i]]);
+              last_response=z;
+            }
+          }
+          columns=selected_columns;scales=scale;gram_estimate=-1;
+          return !rows.empty();
+        }
+      }
+    }
     if(!same) {
       gram_estimate=-1;rows=selected_rows;columns=selected_columns;scales=scale;inverse_scale=inverse;
       if constexpr(std::is_same_v<Matrix,Eigen::SparseMatrix<double>>) {
@@ -42,7 +85,7 @@ template<class Matrix> struct RidgeWorkspace {
       }else A.resize(rows.size(),columns.size());
       factor_inner.clear();factor_outer.clear();
     }
-    if(!same_weights) {
+    if(!same||!same_weights) {
       Eigen::VectorXd root(weights.size());
       for(int i=0;i<weights.size();++i)root[i]=weights[i]>0?std::sqrt(weights[i]):0;
       if constexpr(std::is_same_v<Matrix,Eigen::SparseMatrix<double>>) {
@@ -56,7 +99,7 @@ template<class Matrix> struct RidgeWorkspace {
       }
       gram_ready=rhs_ready=false;last_weights=weights;
     }
-    if(!same_weights||!same_response) {
+    if(!same||!same_weights||!same_response) {
       response.resize(rows.size());
       for(int i=0;i<(int)rows.size();++i)response[i]=z[rows[i]]*std::sqrt(weights[rows[i]]);
       rhs_ready=false;last_response=z;

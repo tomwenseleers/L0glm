@@ -125,7 +125,7 @@ quadratic programming solver."><meta property="og:image" content="https://tomwen
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -272,7 +272,9 @@ quadratic programming solver.</p>
 <span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group.multiplier <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  interactions <span class="op">=</span> <span class="fl">0L</span>,</span>
-<span>  control.interactions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  control.interactions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  mustart <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  etastart <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -883,6 +885,19 @@ the final stage. A named <code>lambda</code> supplies that criterion; otherwise
 GIC is used. With <code>l0glmTune</code>, the tuning criterion is used, or GIC
 inside each CV training fit. Limits are checked before forming products.</p></dd>
 
+
+<dt id="arg-mustart-etastart">mustart, etastart<a class="anchor" aria-label="anchor" href="#arg-mustart-etastart"></a></dt>
+<dd><p>Optional initial fitted means or complete linear
+predictors (including the offset) for IRLS. Supply a scalar, one value
+per observation, or an observation-by-channel matrix. A single column
+applies to every channel. <code>etastart</code> takes precedence over
+<code>mustart</code>. Both can be used with <code>start</code>, which initializes the
+adaptive penalties and determines coefficient eligibility. With both
+observation starts omitted the usual family initialization is retained.
+Multinomial means are strictly positive category probabilities with row
+sums of one, and predictors are logits with one column per category.
+Cox means are positive relative risks and predictors are log relative risks.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -1140,7 +1155,8 @@ the pilot. CG/LSCG also use implicit ridge products when their working Gram
 would exceed that budget; direct factorizations and LLT fallbacks are guarded.</p>
 <div class="section">
 <h3 id="shared-numerical-safeguards">Shared numerical safeguards<a class="anchor" aria-label="anchor" href="#shared-numerical-safeguards"></a></h3>
-<p>Ordinary GLMs start their working model with <code>family$initialize</code>. Each ridge solve
+<p>Ordinary GLMs start their working model with <code>family$initialize</code> unless
+an initial working mean or predictor is supplied. Each ridge solve
 proposes a coefficient update, followed by a shared backtracking check.
 Dispersion and adaptive ridge penalties \(d_j\) are held fixed during
 this check. For ordinary GLMs its target is

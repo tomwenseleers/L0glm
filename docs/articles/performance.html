@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,7 @@ known simulated truth used to assess both speed and recovery.</p>
 <!-- BEGIN million-intro -->
 <p>This Gaussian simulation has <strong>one million predictors</strong>,
 1,000 observations and 60 nonzero effects. One default L0glm call takes
-<strong>3.61 seconds</strong> and recovers <strong>46 true effects with
+<strong>2.69 seconds</strong> and recovers <strong>46 true effects with
 no false positives</strong>. <!-- END million-intro --></p>
 <p>L0glm uses its default GIC preset with ISIS screening and
 criterion-checked support refinement. LASSO and fully relaxed LASSO
@@ -138,7 +138,7 @@ dimension; all methods are also evaluated using the common GIC.</p>
 <tr class="odd">
 <td><strong>L0glm + ISIS</strong></td>
 <td><strong>GIC preset</strong></td>
-<td align="right"><strong>3.61</strong></td>
+<td align="right"><strong>2.69</strong></td>
 <td align="right"><strong>4195</strong></td>
 <td align="right"><strong>46</strong></td>
 <td align="right"><strong>0</strong></td>
@@ -205,7 +205,7 @@ use five-fold CV. There are 60 true effects.
 </p>
 </div>
 <!-- BEGIN million-speed -->
-<p>L0glm is <strong>57× faster than five-fold-CV LASSO</strong> in this
+<p>L0glm is <strong>77× faster than five-fold-CV LASSO</strong> in this
 comparison, recovering <strong>46 true effects with no false
 positives</strong>. <!-- END million-speed --></p>
 <p>See the <a href="high-dimensional.html">high-dimensional tutorial</a>
@@ -545,7 +545,7 @@ LASSO tuned by five-fold CV takes 2.77 s and achieves F1 0.534.</p>
 <tr class="odd">
 <td>L0glm</td>
 <td>GIC preset</td>
-<td align="right">0.17</td>
+<td align="right">0.14</td>
 <td align="right">102765</td>
 <td align="right">845</td>
 <td align="right">154</td>
@@ -619,9 +619,9 @@ channels</strong>. Joint row selection recovers peak times, while
 coefficients within each row describe the mass spectrum.</p>
 <!-- BEGIN multi-speed -->
 <p>L0glm recovers <strong>944 of 1,000 true peaks with 11 false
-positives</strong> in <strong>11.34 seconds</strong>. In this benchmark
-it is <strong>21.6× faster than GIC-tuned group LASSO</strong> and
-<strong>282× faster than relaxed group LASSO tuned by five-fold
+positives</strong> in <strong>11.06 seconds</strong>. In this benchmark
+it is <strong>22.1× faster than GIC-tuned group LASSO</strong> and
+<strong>289× faster than relaxed group LASSO tuned by five-fold
 CV</strong>. <!-- END multi-speed --></p>
 <!-- BEGIN multi-metrics -->
 <table style="width:100%;" class="table">
@@ -657,7 +657,7 @@ CV</strong>. <!-- END multi-speed --></p>
 <tr class="odd">
 <td>L0glm</td>
 <td>GIC preset</td>
-<td align="right">11.34</td>
+<td align="right">11.06</td>
 <td align="right">5606331</td>
 <td align="right">944</td>
 <td align="right">11</td>

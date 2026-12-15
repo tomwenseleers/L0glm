@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@ R · Dense &amp; sparse designs · Single &amp; multiple responses
 <p><img class="l0-hero-logo" src="logo-dark.svg" alt="L0glm: selected coefficient rows across response channels inside a navy hexagon" width="240" height="280"></p>
 </div>
 <div class="l0-stat-grid">
-<p><a href="articles/high-dimensional.html"><strong>1 million</strong><span>predictors in a high dimensional example</span></a> <!-- BEGIN speed-stat --> <a href="articles/performance.html#one-million-predictor-example"><strong>57× faster</strong><span>than five-fold-CV LASSO in that example</span></a> <!-- END speed-stat --> <!-- BEGIN multi-stat --> <a href="articles/performance.html#multichannel-deconvolution"><strong>944 / 1000</strong><span>peaks recovered in simulated GC/MS deconvolution and <b>80× faster</b> than GIC-tuned relaxed group LASSO</span></a> <!-- END multi-stat --></p>
+<p><a href="articles/high-dimensional.html"><strong>1 million</strong><span>predictors in a high dimensional example</span></a> <!-- BEGIN speed-stat --> <a href="articles/performance.html#one-million-predictor-example"><strong>77× faster</strong><span>than five-fold-CV LASSO in that example</span></a> <!-- END speed-stat --> <!-- BEGIN multi-stat --> <a href="articles/performance.html#multichannel-deconvolution"><strong>944 / 1000</strong><span>peaks recovered in simulated GC/MS deconvolution and <b>82× faster</b> than GIC-tuned relaxed group LASSO</span></a> <!-- END multi-stat --></p>
 </div>
 <p>L0glm selects predictors and estimates their effects in a generalized linear model. For one response it selects individual coefficients. For multiple responses, grouped selection identifies a common set of predictor rows and estimates a separate coefficient for each outcome.</p>
 <div class="section level2">
@@ -125,7 +125,7 @@ Gaussian, Poisson, binomial, Gamma and inverse Gaussian GLMs; negative binomial 
 Built for sparse signals
 </h3>
 <p>
-Dense or sparse matrices, tall or wide systems, grouped multichannel selection, and compiled SIS/ISIS screening for ultrahigh dimensions.
+Dense or sparse matrices, tall or wide systems, grouped multichannel selection, and compiled OpenMP SIS/ISIS screening for ultrahigh dimensions.
 </p>
 </div>
 <div>
@@ -134,7 +134,7 @@ Dense or sparse matrices, tall or wide systems, grouped multichannel selection, 
 Fit the model you need
 </h3>
 <p>
-Observation weights, offsets, nonnegative coefficients, unpenalized terms, normalization and original-scale estimates. Native OpenMP accelerates nonnegative identity-link Poisson fits.
+Observation weights, offsets, nonnegative coefficients, unpenalized terms, normalization and original-scale estimates. Native OpenMP accelerates both multichannel fits and screening.
 </p>
 </div>
 <div>
@@ -146,14 +146,39 @@ Choose your workflow
 Start with a fast GIC preset, tune an information criterion, or use cross-validation with minimum-deviance and one-standard-error models. Compare methods with <code><a href="reference/sparseGLM.html">sparseGLM()</a></code>.
 </p>
 </div>
+<div>
+<span class="l0-feature-number">05 / LARGE FILES</span>
+<h3>
+Out-of-core &amp; GWAS ready
+</h3>
+<p>
+Screen and fit <a href="articles/file-backed.html">file-backed designs larger than RAM</a> using <code>bigmemory</code>, HDF5 single-cell assays and packed PLINK genotypes (e.g., an 80 GB, 10,000 × 1,000,000 matrix in 249 s).
+</p>
 </div>
+<div>
+<span class="l0-feature-number">06 / INFERENCE &amp; INTERACTIONS</span>
+<h3>
+Uncertainty &amp; higher-order terms
+</h3>
+<p>
+Obtain <a href="articles/inference.html">posterior, conditional or bootstrap standard errors</a> and posterior draws via <code>simulate(fit)</code>, plus <a href="articles/interactions.html">staged pairwise and three-way interactions</a>.
+</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"tomwenseleers/L0glm"</span>, subdir <span class="op">=</span> <span class="st">"L0glm"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="fit-a-sparse-model">Fit a sparse model<a class="anchor" aria-label="anchor" href="#fit-a-sparse-model"></a>
 </h2>
 <!-- BEGIN million-intro -->
-<p>This Gaussian simulation has <strong>one million predictors</strong>, 1,000 observations and 60 nonzero effects. One default L0glm call takes <strong>3.61 seconds</strong> and recovers <strong>46 true effects with no false positives</strong>. <!-- END million-intro --></p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<p>This Gaussian simulation has <strong>one million predictors</strong>, 1,000 observations and 60 nonzero effects. One default L0glm call takes <strong>2.69 seconds</strong> and recovers <strong>46 true effects with no false positives</strong>. <!-- END million-intro --></p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/">L0glm</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1000L</span></span>
@@ -168,33 +193,65 @@ Start with a fast GIC preset, tune an information criterion, or use cross-valida
 <span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/l0glmFit.html">l0glmFit</a></span><span class="op">(</span><span class="va">X</span>, <span class="va">y</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/l0glmMetrics.html">l0glmMetrics</a></span><span class="op">(</span><span class="va">fit</span>, beta_true<span class="op">=</span><span class="va">beta</span><span class="op">)</span><span class="op">[</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gic"</span>, <span class="st">"TP"</span>, <span class="st">"FP"</span>, <span class="st">"FN"</span>, <span class="st">"TN"</span>, <span class="st">"F1_score"</span>, <span class="st">"MCC"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<!-- BEGIN million-metrics -->
-<table class="table">
+<!-- BEGIN readme-million-comparison -->
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="10%">
+<col width="10%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+</colgroup>
 <thead><tr>
+<th>Method</th>
+<th>Selection</th>
 <th align="right">Seconds</th>
 <th align="right">GIC</th>
 <th align="right">TP</th>
 <th align="right">FP</th>
-<th align="right">FN</th>
-<th align="right">TN</th>
 <th align="right">F1</th>
 <th align="right">MCC</th>
 </tr></thead>
-<tbody><tr>
-<td align="right">3.61</td>
-<td align="right">4195</td>
-<td align="right">46</td>
-<td align="right">0</td>
-<td align="right">14</td>
-<td align="right">999940</td>
-<td align="right">0.868</td>
-<td align="right">0.876</td>
-</tr></tbody>
+<tbody>
+<tr>
+<td><strong>L0glm + ISIS</strong></td>
+<td><strong>GIC preset</strong></td>
+<td align="right"><strong>2.69</strong></td>
+<td align="right"><strong>4195</strong></td>
+<td align="right"><strong>46</strong></td>
+<td align="right"><strong>0</strong></td>
+<td align="right"><strong>0.868</strong></td>
+<td align="right"><strong>0.876</strong></td>
+</tr>
+<tr>
+<td>LASSO</td>
+<td>5-fold CV</td>
+<td align="right">205.98</td>
+<td align="right">14106</td>
+<td align="right">42</td>
+<td align="right">373</td>
+<td align="right">0.177</td>
+<td align="right">0.266</td>
+</tr>
+<tr>
+<td>Relaxed LASSO</td>
+<td>5-fold CV</td>
+<td align="right">188.73</td>
+<td align="right">4475</td>
+<td align="right">31</td>
+<td align="right">1</td>
+<td align="right">0.674</td>
+<td align="right">0.707</td>
+</tr>
+</tbody>
 </table>
-<!-- END million-metrics --><p>See the <a href="articles/performance.html#one-million-predictor-example">detailed benchmarks</a> for timings and recovery comparisons with LASSO and relaxed LASSO.</p>
+<!-- END readme-million-comparison --><p>See the <a href="articles/performance.html#one-million-predictor-example">detailed benchmarks</a> for timings and recovery comparisons with LASSO, BIC-tuned LASSO, and relaxed LASSO.</p>
 <p>The recovered coefficients are close to their true values.</p>
 <p><img src="million-coefficients.png" alt="Recovered versus true effects in the million-predictor example." width="100%"></p>
-<p>Install with <code>remotes::install_github("tomwenseleers/L0glm", subdir="L0glm")</code>. The dense design occupies about 8 GB. See the <a href="articles/high-dimensional.html">SIS/ISIS tutorial</a> and the <a href="articles/file-backed.html">file-backed example</a> for designs larger than RAM. The <a href="articles/L0glm.html">getting-started guide</a> explains prediction and tuning.</p>
+<p>The dense design occupies about 8 GB. See the <a href="articles/high-dimensional.html">SIS/ISIS tutorial</a> and the <a href="articles/file-backed.html">file-backed example</a> for designs larger than RAM. The <a href="articles/L0glm.html">getting-started guide</a> explains prediction and tuning.</p>
 </div>
 <div class="section level2">
 <h2 id="application-sparse-deconvolution">Application: sparse deconvolution<a class="anchor" aria-label="anchor" href="#application-sparse-deconvolution"></a>
@@ -202,9 +259,9 @@ Start with a fast GIC preset, tune an information criterion, or use cross-valida
 <p>In <strong>GC/MS analysis</strong>, overlapping chromatographic peaks have distinct mass spectra. Recovering their peak times and spectra together is a natural application of grouped L₀ regression. This Poisson simulation has <strong>10,000 observations, 10,000 candidate peak locations, 1,000 true peaks and 226 mass channels</strong>.</p>
 <p>By regressing the observed signal on a design matrix consisting of shifted copies of the peak-shape function (the point spread function), L0glm recovers the underlying peaks and their mass spectra.</p>
 <!-- BEGIN multi-speed -->
-<p>L0glm recovers <strong>944 of 1,000 true peaks with 11 false positives</strong> in <strong>11.34 seconds</strong>. In this benchmark it is <strong>21.6× faster than GIC-tuned group LASSO</strong> and <strong>282× faster than relaxed group LASSO tuned by five-fold CV</strong>. <!-- END multi-speed --> <!-- BEGIN multi-spectral --> Among correctly located peaks, the recovered mass spectra have a within-row F1 of <strong>0.912</strong> and MCC of <strong>0.869</strong>. <!-- END multi-spectral --> A direct <code><a href="reference/l0glmFit.html">l0glmFit()</a></code> call uses <code>lambda="gic"</code> and four cores. The competing methods select lambda from a ten-value grid using GIC or five-fold cross-validation.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">multi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/simul.html">simul</a></span><span class="op">(</span>method<span class="op">=</span><span class="fl">4L</span>, n<span class="op">=</span><span class="fl">10000L</span>, p<span class="op">=</span><span class="fl">10000L</span>,</span>
+<p>L0glm recovers <strong>944 of 1,000 true peaks with 11 false positives</strong> in <strong>11.06 seconds</strong>. In this benchmark it is <strong>22.1× faster than GIC-tuned group LASSO</strong> and <strong>289× faster than relaxed group LASSO tuned by five-fold CV</strong>. <!-- END multi-speed --> <!-- BEGIN multi-spectral --> Among correctly located peaks, the recovered mass spectra have a within-row F1 of <strong>0.912</strong> and MCC of <strong>0.869</strong>. <!-- END multi-spectral --> A direct <code><a href="reference/l0glmFit.html">l0glmFit()</a></code> call uses <code>lambda="gic"</code> and four cores. The competing methods select lambda from a ten-value grid using GIC or five-fold cross-validation.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">multi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/simul.html">simul</a></span><span class="op">(</span>method<span class="op">=</span><span class="fl">4L</span>, n<span class="op">=</span><span class="fl">10000L</span>, p<span class="op">=</span><span class="fl">10000L</span>,  <span class="co"># Poisson multichannel GC/MS simulation</span></span>
 <span>  n_nonzero<span class="op">=</span><span class="fl">1000L</span>, seed<span class="op">=</span><span class="fl">2L</span><span class="op">)</span></span>
 <span><span class="va">fit_multi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/l0glmFit.html">l0glmFit</a></span><span class="op">(</span><span class="va">multi</span><span class="op">$</span><span class="va">X</span>, <span class="va">multi</span><span class="op">$</span><span class="va">y</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">poisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>,</span>
 <span>  lambda<span class="op">=</span><span class="st">"gic"</span>, nonnegative<span class="op">=</span><span class="cn">TRUE</span>, ncores<span class="op">=</span><span class="fl">4L</span><span class="op">)</span></span></code></pre></div>
@@ -234,7 +291,7 @@ Start with a fast GIC preset, tune an information criterion, or use cross-valida
 <tr>
 <td>L0glm</td>
 <td>GIC preset</td>
-<td align="right">11.34</td>
+<td align="right">11.06</td>
 <td align="right">5606331</td>
 <td align="right">944</td>
 <td align="right">11</td>
@@ -291,7 +348,7 @@ Start with a fast GIC preset, tune an information criterion, or use cross-valida
 <img src="deconvolution-multi-home-coefficients.png" alt="True versus estimated coefficients across all channels for L0glm and relaxed group LASSO."><div class="figcaption">True versus estimated coefficients across all channels for L0glm and relaxed group LASSO.</div>
 </div>
 <p>L0glm fits the Poisson model directly. The group-LASSO methods use a weighted-Gaussian approximation with shared observation weights; CV uses four parallel workers. <a href="articles/deconvolution.html">Explore the deconvolution examples and full benchmark tables →</a></p>
-<p>When peaks have different shapes, logconNMF can estimate a response dictionary and then fit a log-concave profile for each component. GCMSprime handles chromatogram files, quantification and spectral library search. <a href="https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.html" class="external-link">logconNMF deconvolution</a> · <a href="https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html" class="external-link">GCMSprime workflow</a></p>
+<p>When peaks have different shapes, logconNMF can estimate a response dictionary and then fit a log-concave profile for each component. GCMSprime handles chromatogram files, quantification and spectral library search. <a href="https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.html" class="external-link">logconNMF deconvolution</a> · <a href="https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html" class="external-link">GCMSprime workflow</a> · Related low-rank exponential-family packages: <a href="https://tomwenseleers.github.io/bestrankGMF/" class="external-link">bestrankGMF</a> · <a href="https://tomwenseleers.github.io/bestrankGTF/" class="external-link">bestrankGTF</a> · <a href="https://tomwenseleers.github.io/bestrankGRDA/" class="external-link">bestrankGRDA</a></p>
 </div>
 <div class="section level2">
 <h2 id="choose-a-starting-point">Choose a starting point<a class="anchor" aria-label="anchor" href="#choose-a-starting-point"></a>
@@ -333,6 +390,18 @@ Start with a fast GIC preset, tune an information criterion, or use cross-valida
 <td><a href="articles/high-dimensional.html">SIS / ISIS</a></td>
 </tr>
 <tr>
+<td>Screen and fit out-of-core designs or GWAS data</td>
+<td><a href="articles/file-backed.html">File-backed data &amp; GWAS</a></td>
+</tr>
+<tr>
+<td>Select pairwise or three-way interactions</td>
+<td><a href="articles/interactions.html">Interaction effects</a></td>
+</tr>
+<tr>
+<td>Compute post-selection standard errors &amp; posterior draws</td>
+<td><a href="articles/inference.html">Coefficient inference</a></td>
+</tr>
+<tr>
 <td>Understand the mathematics</td>
 <td><a href="articles/algorithm.html">Algorithm &amp; theory</a></td>
 </tr>
@@ -352,7 +421,7 @@ Start with a fast GIC preset, tune an information criterion, or use cross-valida
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>An article describing the methods implemented in L0glm is in preparation. If you use the package before the article is formally published, we would appreciate a citation to the package:</p>
-<p>Wenseleers T, Lanzas L, Vanderaa C (2026). <em>L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models</em>. R package version 0.2.0.9000, <a href="https://tomwenseleers.github.io/L0glm/" class="uri">https://tomwenseleers.github.io/L0glm/</a>.</p>
+<p>Wenseleers T, Lanzas L, Vanderaa C (2026). <em>L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models</em>. R package version 0.2.0.9007, <a href="https://tomwenseleers.github.io/L0glm/" class="uri">https://tomwenseleers.github.io/L0glm/</a>.</p>
 <p>The <a href="authors.html#citation">Authors and Citation page</a> also provides the citation in BibTeX format.</p>
 </div>
 <div class="section level2">

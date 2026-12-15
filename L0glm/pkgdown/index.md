@@ -15,10 +15,10 @@
 <div class="l0-stat-grid">
 <a href="articles/high-dimensional.html"><strong>1 million</strong><span>predictors in a high dimensional example</span></a>
 <!-- BEGIN speed-stat -->
-<a href="articles/performance.html#one-million-predictor-example"><strong>57× faster</strong><span>than five-fold-CV LASSO in that example</span></a>
+<a href="articles/performance.html#one-million-predictor-example"><strong>77× faster</strong><span>than five-fold-CV LASSO in that example</span></a>
 <!-- END speed-stat -->
 <!-- BEGIN multi-stat -->
-<a href="articles/performance.html#multichannel-deconvolution"><strong>944 / 1000</strong><span>peaks recovered in simulated GC/MS deconvolution and <b>80× faster</b> than GIC-tuned relaxed group LASSO</span></a>
+<a href="articles/performance.html#multichannel-deconvolution"><strong>944 / 1000</strong><span>peaks recovered in simulated GC/MS deconvolution and <b>82× faster</b> than GIC-tuned relaxed group LASSO</span></a>
 <!-- END multi-stat -->
 </div>
 
@@ -38,15 +38,24 @@ where it matters, producing sparse models with excellent support recovery.
 
 <div class="l0-feature-grid">
 <div><span class="l0-feature-number">01 / MODELS</span><h3>One fitting interface</h3><p>Gaussian, Poisson, binomial, Gamma and inverse Gaussian GLMs; negative binomial with estimated shape; joint multinomial regression; and Cox proportional hazards.</p></div>
-<div><span class="l0-feature-number">02 / SCALE</span><h3>Built for sparse signals</h3><p>Dense or sparse matrices, tall or wide systems, grouped multichannel selection, and compiled SIS/ISIS screening for ultrahigh dimensions.</p></div>
-<div><span class="l0-feature-number">03 / CONTROL</span><h3>Fit the model you need</h3><p>Observation weights, offsets, nonnegative coefficients, unpenalized terms, normalization and original-scale estimates. Native OpenMP accelerates nonnegative identity-link Poisson fits.</p></div>
+<div><span class="l0-feature-number">02 / SCALE</span><h3>Built for sparse signals</h3><p>Dense or sparse matrices, tall or wide systems, grouped multichannel selection, and compiled OpenMP SIS/ISIS screening for ultrahigh dimensions.</p></div>
+<div><span class="l0-feature-number">03 / CONTROL</span><h3>Fit the model you need</h3><p>Observation weights, offsets, nonnegative coefficients, unpenalized terms, normalization and original-scale estimates. Native OpenMP accelerates both multichannel fits and screening.</p></div>
 <div><span class="l0-feature-number">04 / SELECTION</span><h3>Choose your workflow</h3><p>Start with a fast GIC preset, tune an information criterion, or use cross-validation with minimum-deviance and one-standard-error models. Compare methods with <code>sparseGLM()</code>.</p></div>
+<div><span class="l0-feature-number">05 / LARGE FILES</span><h3>Out-of-core &amp; GWAS ready</h3><p>Screen and fit <a href="articles/file-backed.html">file-backed designs larger than RAM</a> using <code>bigmemory</code>, HDF5 single-cell assays and packed PLINK genotypes (e.g., an 80 GB, 10,000 × 1,000,000 matrix in 249 s).</p></div>
+<div><span class="l0-feature-number">06 / INFERENCE &amp; INTERACTIONS</span><h3>Uncertainty &amp; higher-order terms</h3><p>Obtain <a href="articles/inference.html">posterior, conditional or bootstrap standard errors</a> and posterior draws via <code>simulate(fit)</code>, plus <a href="articles/interactions.html">staged pairwise and three-way interactions</a>.</p></div>
 </div>
+
+## Installation
+
+```r
+install.packages("remotes")
+remotes::install_github("tomwenseleers/L0glm", subdir = "L0glm")
+```
 
 ## Fit a sparse model
 
 <!-- BEGIN million-intro -->
-This Gaussian simulation has **one million predictors**, 1,000 observations and 60 nonzero effects. One default L0glm call takes **3.61 seconds** and recovers **46 true effects with no false positives**.
+This Gaussian simulation has **one million predictors**, 1,000 observations and 60 nonzero effects. One default L0glm call takes **2.69 seconds** and recovers **46 true effects with no false positives**.
 <!-- END million-intro -->
 
 ```r
@@ -66,20 +75,21 @@ l0glmMetrics(fit, beta_true=beta)[
   c("gic", "TP", "FP", "FN", "TN", "F1_score", "MCC")]
 ```
 
-<!-- BEGIN million-metrics -->
-| Seconds | GIC | TP | FP | FN | TN | F1 | MCC |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 3.61 | 4195 | 46 | 0 | 14 | 999940 | 0.868 | 0.876 |
-<!-- END million-metrics -->
+<!-- BEGIN readme-million-comparison -->
+| Method | Selection | Seconds | GIC | TP | FP | F1 | MCC |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **L0glm + ISIS** | **GIC preset** | **2.69** | **4195** | **46** | **0** | **0.868** | **0.876** |
+| LASSO | 5-fold CV | 205.98 | 14106 | 42 | 373 | 0.177 | 0.266 |
+| Relaxed LASSO | 5-fold CV | 188.73 | 4475 | 31 | 1 | 0.674 | 0.707 |
+<!-- END readme-million-comparison -->
 
 See the [detailed benchmarks](articles/performance.html#one-million-predictor-example)
-for timings and recovery comparisons with LASSO and relaxed LASSO.
+for timings and recovery comparisons with LASSO, BIC-tuned LASSO, and relaxed LASSO.
 
 The recovered coefficients are close to their true values.
 
 <img src="million-coefficients.png" alt="Recovered versus true effects in the million-predictor example." width="100%">
 
-Install with `remotes::install_github("tomwenseleers/L0glm", subdir="L0glm")`.
 The dense design occupies about 8 GB. See the
 [SIS/ISIS tutorial](articles/high-dimensional.html) and the
 [file-backed example](articles/file-backed.html) for designs larger than RAM.
@@ -97,7 +107,7 @@ copies of the peak-shape function (the point spread function), L0glm recovers
 the underlying peaks and their mass spectra.
 
 <!-- BEGIN multi-speed -->
-L0glm recovers **944 of 1,000 true peaks with 11 false positives** in **11.34 seconds**. In this benchmark it is **21.6× faster than GIC-tuned group LASSO** and **282× faster than relaxed group LASSO tuned by five-fold CV**.
+L0glm recovers **944 of 1,000 true peaks with 11 false positives** in **11.06 seconds**. In this benchmark it is **22.1× faster than GIC-tuned group LASSO** and **289× faster than relaxed group LASSO tuned by five-fold CV**.
 <!-- END multi-speed -->
 <!-- BEGIN multi-spectral -->
 Among correctly located peaks, the recovered mass spectra have a within-row F1 of **0.912** and MCC of **0.869**.
@@ -107,7 +117,7 @@ The competing methods select lambda from a ten-value grid using GIC or
 five-fold cross-validation.
 
 ```r
-multi <- simul(method=4L, n=10000L, p=10000L,
+multi <- simul(method=4L, n=10000L, p=10000L,  # Poisson multichannel GC/MS simulation
   n_nonzero=1000L, seed=2L)
 fit_multi <- l0glmFit(multi$X, multi$y, family=poisson("identity"),
   lambda="gic", nonnegative=TRUE, ncores=4L)
@@ -116,7 +126,7 @@ fit_multi <- l0glmFit(multi$X, multi$y, family=poisson("identity"),
 <!-- BEGIN multi-home -->
 | Method | Selection | Seconds | GIC | TP | FP | F1 | MCC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| L0glm | GIC preset | 11.34 | 5606331 | 944 | 11 | 0.966 | 0.962 |
+| L0glm | GIC preset | 11.06 | 5606331 | 944 | 11 | 0.966 | 0.962 |
 | Group LASSO | GIC path | 244.87 | 7413616 | 980 | 860 | 0.690 | 0.685 |
 | Relaxed group LASSO | GIC path | 906.34 | 6138687 | 909 | 309 | 0.820 | 0.802 |
 | Group LASSO | 5-fold CV | 813.42 | 9639345 | 998 | 4242 | 0.320 | 0.316 |
@@ -139,7 +149,10 @@ When peaks have different shapes, logconNMF can estimate a response dictionary
 and then fit a log-concave profile for each component. GCMSprime handles
 chromatogram files, quantification and spectral library search.
 [logconNMF deconvolution](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.html) ·
-[GCMSprime workflow](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html)
+[GCMSprime workflow](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html) ·
+Related low-rank exponential-family packages: [bestrankGMF](https://tomwenseleers.github.io/bestrankGMF/) ·
+[bestrankGTF](https://tomwenseleers.github.io/bestrankGTF/) ·
+[bestrankGRDA](https://tomwenseleers.github.io/bestrankGRDA/)
 
 ## Choose a starting point
 
@@ -151,7 +164,10 @@ chromatogram files, quantification and spectral library search.
 | Fit standard GLMs | [Regular GLM models](articles/regular-glm.html) |
 | Fit counts, classes or survival outcomes | [Negative binomial](articles/negative-binomial.html) · [Multinomial](articles/multinomial.html) · [Cox](articles/cox.html) |
 | Search a very large predictor set | [SIS / ISIS](articles/high-dimensional.html) |
-| Understand the mathematics | [Algorithm & theory](articles/algorithm.html) |
+| Screen and fit out-of-core designs or GWAS data | [File-backed data &amp; GWAS](articles/file-backed.html) |
+| Select pairwise or three-way interactions | [Interaction effects](articles/interactions.html) |
+| Compute post-selection standard errors &amp; posterior draws | [Coefficient inference](articles/inference.html) |
+| Understand the mathematics | [Algorithm &amp; theory](articles/algorithm.html) |
 | Compare speed and support recovery | [Benchmarks](articles/performance.html) |
 
 ## Foundations
@@ -177,7 +193,7 @@ appreciate a citation to the package:
 
 Wenseleers T, Lanzas L, Vanderaa C (2026).
 *L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models*.
-R package version 0.2.0.9000,
+R package version 0.2.0.9007,
 <https://tomwenseleers.github.io/L0glm/>.
 
 The [Authors and Citation page](authors.html#citation) also provides the

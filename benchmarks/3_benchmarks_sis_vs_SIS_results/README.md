@@ -6,9 +6,9 @@ The Gaussian simulation has 1,000 observations, one million standard-normal pred
 
 | Method | Seconds |
 | --- | ---: |
-| `sisGLM()`, eight physical cores | 0.53 |
-| `sisGLM(nthreads=1)` | 1.81 |
-| SIS Gaussian screen (`obtain.ix0`) | 4.64 |
+| `sisGLM()`, eight physical cores | 0.39 |
+| `sisGLM(nthreads=1)` | 1.36 |
+| SIS Gaussian screen (`obtain.ix0`) | 4.50 |
 
 All complete predictor rankings agree. SIS's `obtain.ix0` helper excludes its subsequent LASSO fit; Gaussian rankings are invariant to column standardization.
 
@@ -16,17 +16,17 @@ All complete predictor rankings agree. SIS's `obtain.ix0` helper excludes its su
 
 | Predictors | Screen | Complete model | Seconds | GIC | TP | FP | F1 | MCC |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1000000 | SIS | SIS::SIS + BIC LASSO | 9.05 | 6351 | 25 | 73 | 0.316 | 0.326 |
-| 1000000 | SIS | l0glmFit, GIC preset | 0.63 | 4660 | 25 | 0 | 0.588 | 0.645 |
-| 1000000 | SIS | sparseGLM LASSO, BIC grid | 3.44 | 6325 | 25 | 73 | 0.316 | 0.326 |
-| 1000000 | SIS | sparseGLM relaxed LASSO, BIC grid | 3.21 | 4952 | 25 | 16 | 0.495 | 0.504 |
-| 1000000 | ISIS | l0glmFit, GIC preset | 2.72 | 4198 | 46 | 1 | 0.860 | 0.866 |
-| 1000000 | ISIS | sparseGLM LASSO, BIC grid | 7.50 | 7747 | 41 | 329 | 0.191 | 0.275 |
-| 1000000 | ISIS | sparseGLM relaxed LASSO, BIC grid | 7.74 | 7504 | 46 | 312 | 0.220 | 0.314 |
-| 5000 | ISIS | SIS::SIS + BIC LASSO | 42.97 | 4388 | 47 | 52 | 0.591 | 0.604 |
-| 5000 | ISIS | l0glmFit, GIC preset | 0.08 | 3714 | 45 | 0 | 0.857 | 0.865 |
-| 5000 | ISIS | sparseGLM LASSO, BIC grid | 0.25 | 5217 | 50 | 121 | 0.433 | 0.485 |
-| 5000 | ISIS | sparseGLM relaxed LASSO, BIC grid | 0.29 | 3931 | 46 | 23 | 0.713 | 0.711 |
+| 1000000 | SIS | SIS::SIS + BIC LASSO | 10.61 | 6351 | 25 | 73 | 0.316 | 0.326 |
+| 1000000 | SIS | l0glmFit, GIC preset | 0.42 | 4673 | 25 | 0 | 0.588 | 0.645 |
+| 1000000 | SIS | sparseGLM LASSO, BIC grid | 3.07 | 6325 | 25 | 73 | 0.316 | 0.326 |
+| 1000000 | SIS | sparseGLM relaxed LASSO, BIC grid | 2.85 | 4952 | 25 | 16 | 0.495 | 0.504 |
+| 1000000 | ISIS | l0glmFit, GIC preset | 1.88 | 4242 | 42 | 1 | 0.816 | 0.827 |
+| 1000000 | ISIS | sparseGLM LASSO, BIC grid | 6.71 | 7747 | 41 | 329 | 0.191 | 0.275 |
+| 1000000 | ISIS | sparseGLM relaxed LASSO, BIC grid | 7.01 | 7504 | 46 | 312 | 0.220 | 0.314 |
+| 5000 | ISIS | SIS::SIS + BIC LASSO | 43.38 | 4388 | 47 | 52 | 0.591 | 0.604 |
+| 5000 | ISIS | l0glmFit, GIC preset | 0.09 | 3752 | 42 | 0 | 0.824 | 0.835 |
+| 5000 | ISIS | sparseGLM LASSO, BIC grid | 0.31 | 5217 | 50 | 121 | 0.433 | 0.485 |
+| 5000 | ISIS | sparseGLM relaxed LASSO, BIC grid | 0.28 | 3931 | 46 | 23 | 0.713 | 0.711 |
 
 One-pass SIS retains 100 predictors. Million-predictor ISIS uses the default GIC batch and ten rounds; the SIS-package ISIS comparison uses 5,000 predictors and three rounds. `nsis=100` is a batch size for L0glm and a total support cap for SIS. These comparisons set `local.search=FALSE` for standalone L0glm, isolating screening and adaptive ridge. SIS fits a free intercept; L0glm and glmnet use the simulation's zero intercept.
 

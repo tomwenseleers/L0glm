@@ -34,9 +34,9 @@ struct Family {
   switch(link) {
    case 0:return e;case 1:return std::max(eps,std::exp(e));case 2:return e*e;case 3:return 1/e;
    case 4:{double t=e< -30?eps:e>30?1/eps:std::exp(e);return t/(1+t);}
-   case 5:return R::pnorm5(std::max(-probit_limit,std::min(probit_limit,e)),0,1,1,0);
+   case 5:{double c=std::max(-probit_limit,std::min(probit_limit,e));return 0.5*std::erfc(-c*0.70710678118654752440);}
    case 6:return std::max(eps,std::min(1-eps,-std::expm1(-std::exp(e))));
-   case 7:return R::pcauchy(std::max(-cauchy_limit,std::min(cauchy_limit,e)),0,1,1,0);
+   case 7:{double c=std::max(-cauchy_limit,std::min(cauchy_limit,e));return 0.5+std::atan(c)/M_PI;}
    case 8:return 1/std::sqrt(e);
   }
   return NA_REAL;
@@ -45,9 +45,9 @@ struct Family {
   switch(link) {
    case 0:return 1;case 1:return std::max(eps,std::exp(e));case 2:return 2*e;case 3:return -1/(e*e);
    case 4:{if(e>30||e< -30)return eps;double t=std::exp(e);return t/((1+t)*(1+t));}
-   case 5:return std::max(eps,R::dnorm4(e,0,1,0));
+   case 5:return std::max(eps,std::exp(-0.5*e*e)*0.39894228040143267794);
    case 6:{double t=std::exp(std::min(700.,e));return std::max(eps,t*std::exp(-t));}
-   case 7:return std::max(eps,R::dcauchy(e,0,1,0));
+   case 7:return std::max(eps,1.0/(M_PI*(1.0+e*e)));
    case 8:return -1/(2*std::pow(e,1.5));
   }
   return NA_REAL;
@@ -436,13 +436,14 @@ List glm_native_pass_cpp(SEXP design,List contexts,int family,int link,double th
 Eigen::MatrixXd ridge_pilot_residual_cpp(SEXP design,Eigen::MatrixXd nuisance,Eigen::MatrixXd rhs,double tau=1e-6) {
   if(nuisance.rows()!=rhs.rows()||tau<=0||!std::isfinite(tau))stop("Invalid pilot dimensions or ridge penalty.");
   if(Rf_isS4(design)) {
-    SparseMatrix<double> X=as<SparseMatrix<double>>(design);
+    Eigen::MappedSparseMatrix<double> X=as<Eigen::MappedSparseMatrix<double>>(design);
     if(X.rows()!=rhs.rows())stop("Invalid pilot design dimensions.");
-    L0glmNative::PilotOperator<SparseMatrix<double>,L0glmNative::SparseFactor> op(X,nuisance,tau,0);
+    L0glmNative::PilotOperator<Eigen::MappedSparseMatrix<double>,L0glmNative::SparseFactor> op(X,nuisance,tau,0);
     return op.apply(rhs);
   }
-  MatrixXd X=as<MatrixXd>(design);if(X.rows()!=rhs.rows())stop("Invalid pilot design dimensions.");
-  L0glmNative::PilotOperator<MatrixXd,L0glmNative::DenseFactor> op(X,nuisance,tau,0);return op.apply(rhs);
+  NumericMatrix mat(design);Eigen::Map<MatrixXd> X(mat.begin(),mat.nrow(),mat.ncol());
+  if(X.rows()!=rhs.rows())stop("Invalid pilot design dimensions.");
+  L0glmNative::PilotOperator<Eigen::Map<MatrixXd>,L0glmNative::DenseFactor> op(X,nuisance,tau,0);return op.apply(rhs);
 }
 // [[Rcpp::export(rng = false)]]
 List signal_start_cpp(SEXP design,NumericMatrix Y,NumericMatrix offset,NumericMatrix weights,

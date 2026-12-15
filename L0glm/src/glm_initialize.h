@@ -4,20 +4,22 @@
 using DenseDesign=Eigen::Map<MatrixXd>;
 using SparseDesign=Eigen::MappedSparseMatrix<double>;
 
-inline MatrixXd sym_gram(const MatrixXd& A) {
+inline MatrixXd sym_gram(const Eigen::Ref<const MatrixXd>& A) {
  const int n=A.rows(),p=A.cols();MatrixXd G=MatrixXd::Zero(p,p);
  if(n&&p){double one=1,zero=0;
   F77_CALL(dsyrk)("L","T",&p,&n,&one,A.data(),&n,&zero,G.data(),&p FCONE FCONE);}
  G.triangularView<Eigen::Upper>()=G.transpose().triangularView<Eigen::Upper>();return G;
 }
 inline SparseMatrix<double> sym_gram(const SparseMatrix<double>& A) {return A.transpose()*A;}
-inline MatrixXd right_product(const MatrixXd& A,const MatrixXd& B) {
+inline SparseMatrix<double> sym_gram(const SparseDesign& A) {return A.transpose()*A;}
+inline MatrixXd right_product(const Eigen::Ref<const MatrixXd>& A,const MatrixXd& B) {
  const int n=A.rows(),p=A.cols(),m=B.cols();MatrixXd out=MatrixXd::Zero(p,m);
  if(n&&p&&m){double one=1,zero=0;
   F77_CALL(dgemm)("T","N",&p,&m,&n,&one,A.data(),&n,B.data(),&n,&zero,out.data(),&p FCONE FCONE);}
  return out;
 }
 inline MatrixXd right_product(const SparseMatrix<double>& A,const MatrixXd& B) {return A.transpose()*B;}
+inline MatrixXd right_product(const SparseDesign& A,const MatrixXd& B) {return A.transpose()*B;}
 inline MatrixXd qr_solve(const MatrixXd& A,const MatrixXd& B) {
  if(!A.cols())return MatrixXd(0,B.cols());
  auto qr=A.colPivHouseholderQr();qr.setThreshold(1e-7);return qr.solve(B);
@@ -43,49 +45,62 @@ struct SparseFactor {
  }
  MatrixXd solve(const MatrixXd& B) const {return factor.solve(B);}
 };
-inline MatrixXd row_gram_native(const MatrixXd& A) {return L0glm::row_gram(A).selfadjointView<Eigen::Lower>();}
+inline MatrixXd row_gram_native(const Eigen::Ref<const MatrixXd>& A) {return L0glm::row_gram(A).selfadjointView<Eigen::Lower>();}
 inline SparseMatrix<double> row_gram_native(const SparseMatrix<double>& A) {return A*A.transpose();}
+inline SparseMatrix<double> row_gram_native(const SparseDesign& A) {return A*A.transpose();}
 inline void add_diagonal(MatrixXd& A,const VectorXd& d) {A.diagonal()+=d;}
 inline void add_diagonal(SparseMatrix<double>& A,const VectorXd& d) {
  for(int j=0;j<A.rows();++j)A.coeffRef(j,j)+=d[j];
  A.makeCompressed();
 }
-inline MatrixXd append_columns(const MatrixXd& U,const MatrixXd& A) {
+inline MatrixXd append_columns(const MatrixXd& U,const Eigen::Ref<const MatrixXd>& A) {
  MatrixXd D(A.rows(),U.cols()+A.cols());D<<U,A;return D;
 }
-inline SparseMatrix<double> append_columns(const MatrixXd& U,const SparseMatrix<double>& A) {
+template<class SpMat>
+inline SparseMatrix<double> append_columns_sparse(const MatrixXd& U,const SpMat& A) {
  std::vector<Eigen::Triplet<double>> entries;entries.reserve(A.nonZeros()+U.size());
  for(int j=0;j<U.cols();++j)for(int i=0;i<U.rows();++i)if(U(i,j)!=0)entries.emplace_back(i,j,U(i,j));
- for(int j=0;j<A.cols();++j)for(SparseMatrix<double>::InnerIterator it(A,j);it;++it)
+ for(int j=0;j<A.cols();++j)for(typename SpMat::InnerIterator it(A,j);it;++it)
   entries.emplace_back(it.row(),U.cols()+j,it.value());
  SparseMatrix<double> D(A.rows(),U.cols()+A.cols());D.setFromTriplets(entries.begin(),entries.end());return D;
 }
+inline SparseMatrix<double> append_columns(const MatrixXd& U,const SparseMatrix<double>& A) {
+ return append_columns_sparse(U,A);
+}
+inline SparseMatrix<double> append_columns(const MatrixXd& U,const SparseDesign& A) {
+ return append_columns_sparse(U,A);
+}
 template<class Matrix,class Factor> struct PilotOperator {
- const Matrix& A;const MatrixXd& U;Matrix D;const Matrix* design;
+ static constexpr bool is_sparse=std::is_same_v<typename Matrix::StorageKind,Eigen::Sparse>;
+ using Storage=std::conditional_t<is_sparse,SparseMatrix<double>,MatrixXd>;
+ const Matrix& A;const MatrixXd& U;Storage D;bool has_aug=false;
  std::unique_ptr<Factor> factor;MatrixXd inverse_U,schur;double tau;bool dual,implicit=false;
   Eigen::VectorXd diagonal,penalty;
- PilotOperator(const Matrix& a,const MatrixXd& u,double t,double budget):A(a),U(u),design(&a),tau(t),dual(a.cols()>a.rows()) {
+ PilotOperator(const Matrix& a,const MatrixXd& u,double t,double budget):A(a),U(u),tau(t),dual(a.cols()>a.rows()) {
   const int n=A.rows(),p=A.cols(),q=U.cols();if(!p)return;
    implicit=L0glm::gram_workspace(A,dual)>budget;
    if(dual) {
     if(implicit) {
       diagonal=VectorXd::Constant(n,tau);
-      if constexpr(std::is_same_v<Matrix,SparseMatrix<double>>) {
+      if constexpr(is_sparse) {
         for(int j=0;j<A.outerSize();++j)for(typename Matrix::InnerIterator it(A,j);it;++it)diagonal[it.row()]+=it.value()*it.value();
       }else for(int j=0;j<A.cols();++j)diagonal.array()+=A.col(j).array().square();
       if(q){inverse_U=solve(U);schur=U.transpose()*inverse_U;}
       return;
     }
-    Matrix K=row_gram_native(A);add_diagonal(K,VectorXd::Constant(n,tau));
+    Storage K=row_gram_native(A);add_diagonal(K,VectorXd::Constant(n,tau));
    factor=std::make_unique<Factor>(K);
    if(q){inverse_U=factor->solve(U);schur=U.transpose()*inverse_U;}
   }else {
-   if(q){D=append_columns(U,A);design=&D;}
+   if(q){D=append_columns(U,A);has_aug=true;}
     penalty=VectorXd::Constant(p+q,tau);if(q)penalty.head(q).setZero();
     if(implicit) {
-      diagonal=penalty;for(int j=0;j<design->cols();++j)diagonal[j]+=design->col(j).squaredNorm();return;
+      diagonal=penalty;
+      if(has_aug){for(int j=0;j<D.cols();++j)diagonal[j]+=D.col(j).squaredNorm();}
+      else {for(int j=0;j<A.cols();++j)diagonal[j]+=A.col(j).squaredNorm();}
+      return;
     }
-    Matrix K=sym_gram(*design);
+    Storage K=has_aug?sym_gram(D):sym_gram(A);
    add_diagonal(K,penalty);factor=std::make_unique<Factor>(K);
   }
  }
@@ -93,7 +108,8 @@ template<class Matrix,class Factor> struct PilotOperator {
     if(!implicit)return factor->solve(B);
     auto op=[&](const VectorXd& v) {
       if(dual)return VectorXd(A*(A.transpose()*v)+tau*v);
-      return VectorXd(design->transpose()*((*design)*v)+penalty.cwiseProduct(v));
+      if(has_aug)return VectorXd(D.transpose()*(D*v)+penalty.cwiseProduct(v));
+      return VectorXd(A.transpose()*(A*v)+penalty.cwiseProduct(v));
     };
     auto result=L0glm::matrixfree_spd(op,B,diagonal,MatrixXd::Zero(B.rows(),B.cols()),1e-10,0);
     if(!result.success)throw std::runtime_error("Matrix-free dispersion pilot did not converge.");
@@ -106,7 +122,8 @@ template<class Matrix,class Factor> struct PilotOperator {
    if(U.cols())value.noalias()-=inverse_U*qr_solve(schur,U.transpose()*value);
    return tau*value;
   }
-  return B-(*design)*solve(right_product(*design,B));
+  if(has_aug)return B-D*solve(right_product(D,B));
+  return B-A*solve(right_product(A,B));
  }
 };
 inline MatrixXd select_columns(const MatrixXd& A,const std::vector<int>& cols) {

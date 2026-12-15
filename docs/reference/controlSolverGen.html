@@ -9,7 +9,7 @@ solver (controlSolverGen) &amp;amp; allows fine control over its options."><meta
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9004</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,7 +151,8 @@ are method-specific.</p></dd>
 <dt id="arg-ordering">ordering<a class="anchor" aria-label="anchor" href="#arg-ordering"></a></dt>
 <dd><p>Optional integer sparse ordering code for Eigen sparse QR and Cholesky
 methods. For sparse QR, <code>0L</code>=AMD, <code>1L</code>=COLAMD and
-<code>2L</code>=NaturalOrdering, with <code>1L</code> the default. For sparse Cholesky,
+<code>2L</code>=NaturalOrdering, with <code>1L</code> the default. Rectangular sparse QR
+uses COLAMD when AMD is requested. For sparse Cholesky,
 <code>0L</code>=AMD and <code>1L</code>=NaturalOrdering, with <code>0L</code> the default.</p></dd>
 
 

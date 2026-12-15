@@ -10,8 +10,18 @@ L0glm_local_better <- function(value,current,tol) {
 }
 
 L0glm_local_eta <- function(B,d) {
+  is_sp <- inherits(B,"sparseMatrix")
   if(isTRUE(d$incremental) && !is.null(d$reference.B)) {
     if(identical(B,d$reference.B))return(d$reference.eta)
+    if(is_sp && inherits(d$reference.B,"sparseMatrix")) {
+      delta<-Matrix::drop0(B-d$reference.B)
+      rows<-unique(delta@i+1L);cols<-which(diff(delta@p)>0L)
+      eta<-d$reference.eta
+      if(length(rows)&&length(cols))eta[,cols]<-eta[,cols,drop=FALSE]+
+        as.matrix(d$D[,rows,drop=FALSE]%*%delta[rows,cols,drop=FALSE])
+      if(isTRUE(d$clip.eta) && all(B@x>=0))eta<-pmax(eta,0)
+      return(eta)
+    }
     delta<-B-d$reference.B
     rows<-which(rowSums(delta!=0)>0);cols<-which(colSums(delta!=0)>0)
     eta<-d$reference.eta
@@ -20,7 +30,13 @@ L0glm_local_eta <- function(B,d) {
     if(isTRUE(d$clip.eta) && all(B>=0))eta<-pmax(eta,0)
     return(eta)
   }
+  if(is_sp) {
+    selected <- unique(B@i+1L)
+    if(!length(selected))return(d$O)
+    return(as.matrix(d$D[,selected,drop=FALSE]%*%B[selected,,drop=FALSE])+d$O)
+  }
   selected <- which(rowSums(B!=0)>0)
+  if(!length(selected))return(d$O)
   as.matrix(d$D[,selected,drop=FALSE]%*%Matrix::Matrix(B[selected,,drop=FALSE],sparse=TRUE))+d$O
 }
 
@@ -29,7 +45,7 @@ L0glm_local_phi <- function(model,d) {
   phi <- rep_len(abs(model$dispersion),d$m)
   if(length(d$common.phi)) return(d$common.phi)
   if(!isTRUE(d$family$consistent.scale) && d$family$family=="gaussian" && any(d$estimated)) {
-    prediction<-matrix(d$family$linkinv(L0glm_local_eta(as.matrix(coef(model)),d)),d$n,d$m)
+    prediction<-matrix(d$family$linkinv(L0glm_local_eta(L0glm_local_pattern(model)$matrix,d)),d$n,d$m)
     residual <- d$Y-prediction
     phi[d$estimated] <- colSums(d$W*residual^2)[d$estimated]/colSums(d$W>0)[d$estimated]
   }
@@ -37,7 +53,7 @@ L0glm_local_phi <- function(model,d) {
 }
 
 L0glm_local_score <- function(model,d,control) {
-  pattern<-L0glm_local_pattern(model);B<-as.matrix(pattern$matrix);eta <- L0glm_local_eta(B,d)
+  pattern<-L0glm_local_pattern(model);B<-pattern$matrix;eta <- L0glm_local_eta(B,d)
   ids<-pattern$rows[!pattern$rows%in%d$mandatory]
   rows<-length(unique(ids));entries<-length(ids)
   mandatory <- length(d$mandatory)*(d$m-as.integer(identical(d$kind,"multinomial")))
@@ -291,7 +307,8 @@ L0glm_local_refine <- function(fit,args,control=list(),support.only=FALSE) {
     constant<-ifelse(Y==0,0,Y*log(pmax(Y,1e-300)))-Y-lgamma(Y+1)
     d$poisson.constant<--2*colSums(W*constant)
   }
-  d$reference.eta<-L0glm_local_eta(B,d);d$reference.B<-B
+  B_sp <- L0glm_local_pattern(fit)$matrix
+  d$reference.eta<-L0glm_local_eta(B_sp,d);d$reference.B<-B_sp
   if(support.only)return(L0glm_local_support_refit(fit,d,control))
   if(!is.null(fit[["group"]]))return(L0glm_group_refine(fit,args,d,control))
   score <- L0glm_local_score(fit,d,control)
@@ -355,8 +372,9 @@ L0glm_local_refine <- function(fit,args,control=list(),support.only=FALSE) {
       evaluate(base,"refit")
       if(best$move=="refit") {
         current<-best$model;score<-best$score
-        d$reference.eta<-L0glm_local_eta(as.matrix(coef(current)),d)
-        d$reference.B<-as.matrix(coef(current))
+        B_cur<-L0glm_local_pattern(current)$matrix
+        d$reference.eta<-L0glm_local_eta(B_cur,d)
+        d$reference.B<-B_cur
         history[[length(history)+1L]]<-data.frame(iteration=iteration-1L,move="refit",
           value=score$value,GIC=score$GIC,selected=score$selected,nonzero=score$nonzero,evaluations)
         base<-as.matrix(coef(current))!=0;base[d$mandatory,]<-TRUE
@@ -429,8 +447,9 @@ L0glm_local_refine <- function(fit,args,control=list(),support.only=FALSE) {
     }
     if(best$move=="none") {stop.reason<-if(evaluations>=control$max.evals) "evaluation_limit" else "no_improving_tested_move";break}
     current<-best$model;score<-best$score
-    d$reference.eta<-L0glm_local_eta(as.matrix(coef(current)),d)
-    d$reference.B<-as.matrix(coef(current))
+    B_cur<-L0glm_local_pattern(current)$matrix
+    d$reference.eta<-L0glm_local_eta(B_cur,d)
+    d$reference.B<-B_cur
     history[[length(history)+1L]] <- data.frame(iteration,move=best$move,value=score$value,
       GIC=score$GIC,selected=score$selected,nonzero=score$nonzero,evaluations)
     if(control$trace) cat(iteration,best$move,format(score$value,digits=12),"\n")
