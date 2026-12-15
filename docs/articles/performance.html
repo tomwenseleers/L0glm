@@ -228,7 +228,7 @@ lambda values using the common GIC; ABESS searches support sizes 0–100.
 LASSO and fully relaxed LASSO are also tuned by five-fold CV.</p>
 <p><strong>Gaussian regression: 500 observations and 40 true
 effects.</strong> L0glm matches ABESS’s GIC and support recovery in
-<strong>0.37 s versus 1.80 s</strong>. Compared with CV LASSO, it
+<strong>0.27 s versus 1.80 s</strong>. Compared with CV LASSO, it
 recovers all 40 effects with an average of just 0.7 false positives and
 lower test RMSE.</p>
 <!-- BEGIN difficulty-gaussian -->
@@ -262,7 +262,7 @@ lower test RMSE.</p>
 <td align="right">0.7</td>
 <td align="right">0.992</td>
 <td align="right">0.992</td>
-<td align="right">0.37</td>
+<td align="right">0.27</td>
 </tr>
 <tr class="even">
 <td align="left">ABESS</td>
@@ -367,7 +367,7 @@ lower test RMSE.</p>
 </tbody>
 </table>
 <!-- END difficulty-gaussian --><p><strong>Logistic regression: 1,000 observations and 20 true
-effects.</strong> L0glm fits in <strong>0.54 s</strong> with no false
+effects.</strong> L0glm fits in <strong>0.44 s</strong> with no false
 calls in these replications. CV LASSO takes 10.11 s and retains an
 average of 217.3 false positives. ABESS and L0Learn recover slightly
 more true effects, with longer fitting times.</p>
@@ -402,7 +402,7 @@ more true effects, with longer fitting times.</p>
 <td align="right">0.0</td>
 <td align="right">0.838</td>
 <td align="right">0.852</td>
-<td align="right">0.54</td>
+<td align="right">0.44</td>
 </tr>
 <tr class="even">
 <td align="left">ABESS</td>
@@ -512,9 +512,12 @@ more true effects, with longer fitting times.</p>
 <h2 id="single-sample-deconvolution">Single sample deconvolution<a class="anchor" aria-label="anchor" href="#single-sample-deconvolution"></a>
 </h2>
 <p>A blurred Poisson spike train has <strong>10,000 observations, 10,000
-candidate peak positions and 1,000 true peaks</strong>. L0glm achieves
-<strong>F1 0.845 in 0.14 s</strong> with one GIC preset. Fully relaxed
-LASSO tuned by five-fold CV takes 2.77 s and achieves F1 0.534.</p>
+candidate peak positions and 1,000 true peaks</strong>.</p>
+<!-- BEGIN readme-single-highlight -->
+<p>L0glm achieves <strong>F1 0.845 in 0.14 s</strong> with its GIC
+preset, compared with <strong>F1 0.534 in 6.70 s</strong> for fully
+relaxed LASSO tuned by five-fold CV.
+<!-- END readme-single-highlight --></p>
 <!-- BEGIN single-metrics -->
 <table class="table">
 <colgroup>

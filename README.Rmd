@@ -123,7 +123,7 @@ recovering **50 of 60 effects with one false positive**, compared with
 ## Abess benchmark problems
 
 <!-- BEGIN readme-abess-highlight -->
-With **20,000 predictors**, L0glm matches ABESS's Gaussian GIC and support recovery in **0.37 s versus 1.80 s**. Its logistic fit takes **0.54 s**, recovering **14.7 of 20 true effects** with **no false positives** on average across three replications.
+With **20,000 predictors**, L0glm matches ABESS's Gaussian GIC and support recovery in **0.27 s versus 1.80 s**. Its logistic fit takes **0.44 s**, recovering **14.7 of 20 true effects** with **no false positives** on average across three replications.
 <!-- END readme-abess-highlight -->
 
 The [full comparison](https://tomwenseleers.github.io/L0glm/articles/performance.html#abess-benchmark-problems)
