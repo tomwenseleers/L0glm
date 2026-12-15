@@ -47,12 +47,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // L0nnpois_sparse_cpp
-Rcpp::List L0nnpois_sparse_cpp(const Eigen::MappedSparseMatrix<double>& X, const Eigen::Map<Eigen::MatrixXd>& y, const Eigen::Map<Eigen::MatrixXd>& weights, const Eigen::Map<Eigen::MatrixXd>& offset, const Eigen::Map<Eigen::MatrixXd>& prior_mean, Rcpp::Nullable<Rcpp::NumericMatrix> start, Rcpp::IntegerVector always_include, double lambda, int normalize, const Eigen::Map<Eigen::VectorXd>& scaling, bool grouped, bool relaxed, int group_maxit, int maxit, double thresh, double tol, int nthreads, bool natural_ordering, Rcpp::Nullable<Rcpp::List> validation, bool refit_only, bool nonnegative_polish, Rcpp::Nullable<Rcpp::NumericMatrix> initial_mu);
+Rcpp::List L0nnpois_sparse_cpp(const Eigen::Map<Eigen::SparseMatrix<double>>& X, const Eigen::Map<Eigen::MatrixXd>& y, const Eigen::Map<Eigen::MatrixXd>& weights, const Eigen::Map<Eigen::MatrixXd>& offset, const Eigen::Map<Eigen::MatrixXd>& prior_mean, Rcpp::Nullable<Rcpp::NumericMatrix> start, Rcpp::IntegerVector always_include, double lambda, int normalize, const Eigen::Map<Eigen::VectorXd>& scaling, bool grouped, bool relaxed, int group_maxit, int maxit, double thresh, double tol, int nthreads, bool natural_ordering, Rcpp::Nullable<Rcpp::List> validation, bool refit_only, bool nonnegative_polish, Rcpp::Nullable<Rcpp::NumericMatrix> initial_mu);
 RcppExport SEXP _L0glm_L0nnpois_sparse_cpp(SEXP XSEXP, SEXP ySEXP, SEXP weightsSEXP, SEXP offsetSEXP, SEXP prior_meanSEXP, SEXP startSEXP, SEXP always_includeSEXP, SEXP lambdaSEXP, SEXP normalizeSEXP, SEXP scalingSEXP, SEXP groupedSEXP, SEXP relaxedSEXP, SEXP group_maxitSEXP, SEXP maxitSEXP, SEXP threshSEXP, SEXP tolSEXP, SEXP nthreadsSEXP, SEXP natural_orderingSEXP, SEXP validationSEXP, SEXP refit_onlySEXP, SEXP nonnegative_polishSEXP, SEXP initial_muSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Eigen::MappedSparseMatrix<double>& >::type X(XSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type X(XSEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type y(ySEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type weights(weightsSEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type offset(offsetSEXP);
@@ -97,12 +97,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // boundary_sparse_cpp
-Rcpp::List boundary_sparse_cpp(const Eigen::MappedSparseMatrix<double>& X, Eigen::VectorXd y, Eigen::VectorXd weights, Eigen::VectorXd beta, Eigen::VectorXd eta, Eigen::VectorXd lower, int family, bool nonnegative_components);
+Rcpp::List boundary_sparse_cpp(const Eigen::Map<Eigen::SparseMatrix<double>>& X, Eigen::VectorXd y, Eigen::VectorXd weights, Eigen::VectorXd beta, Eigen::VectorXd eta, Eigen::VectorXd lower, int family, bool nonnegative_components);
 RcppExport SEXP _L0glm_boundary_sparse_cpp(SEXP XSEXP, SEXP ySEXP, SEXP weightsSEXP, SEXP betaSEXP, SEXP etaSEXP, SEXP lowerSEXP, SEXP familySEXP, SEXP nonnegative_componentsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Eigen::MappedSparseMatrix<double>& >::type X(XSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type X(XSEXP);
     Rcpp::traits::input_parameter< Eigen::VectorXd >::type y(ySEXP);
     Rcpp::traits::input_parameter< Eigen::VectorXd >::type weights(weightsSEXP);
     Rcpp::traits::input_parameter< Eigen::VectorXd >::type beta(betaSEXP);
@@ -686,12 +686,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // solve_sparse_QR
-Rcpp::List solve_sparse_QR(const Eigen::MappedSparseMatrix<double>& A, const Eigen::Map<Eigen::MatrixXd> b, unsigned int ordering);
+Rcpp::List solve_sparse_QR(const Eigen::Map<Eigen::SparseMatrix<double>>& A, const Eigen::Map<Eigen::MatrixXd> b, unsigned int ordering);
 RcppExport SEXP _L0glm_solve_sparse_QR(SEXP ASEXP, SEXP bSEXP, SEXP orderingSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Eigen::MappedSparseMatrix<double>& >::type A(ASEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type A(ASEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type b(bSEXP);
     Rcpp::traits::input_parameter< unsigned int >::type ordering(orderingSEXP);
     rcpp_result_gen = Rcpp::wrap(solve_sparse_QR(A, b, ordering));
@@ -727,12 +727,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // solve_sparse_SVD
-Rcpp::List solve_sparse_SVD(const Eigen::MappedSparseMatrix<double>& A, const Eigen::Map<Eigen::MatrixXd> b, unsigned int svd, unsigned int precond, double threshold);
+Rcpp::List solve_sparse_SVD(const Eigen::Map<Eigen::SparseMatrix<double>>& A, const Eigen::Map<Eigen::MatrixXd> b, unsigned int svd, unsigned int precond, double threshold);
 RcppExport SEXP _L0glm_solve_sparse_SVD(SEXP ASEXP, SEXP bSEXP, SEXP svdSEXP, SEXP precondSEXP, SEXP thresholdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Eigen::MappedSparseMatrix<double>& >::type A(ASEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type A(ASEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type b(bSEXP);
     Rcpp::traits::input_parameter< unsigned int >::type svd(svdSEXP);
     Rcpp::traits::input_parameter< unsigned int >::type precond(precondSEXP);
@@ -758,12 +758,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // solve_sparse_chol
-Rcpp::List solve_sparse_chol(const Eigen::MappedSparseMatrix<double>& A, const Eigen::Map<Eigen::MatrixXd> b, unsigned int pivot, unsigned int ordering);
+Rcpp::List solve_sparse_chol(const Eigen::Map<Eigen::SparseMatrix<double>>& A, const Eigen::Map<Eigen::MatrixXd> b, unsigned int pivot, unsigned int ordering);
 RcppExport SEXP _L0glm_solve_sparse_chol(SEXP ASEXP, SEXP bSEXP, SEXP pivotSEXP, SEXP orderingSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Eigen::MappedSparseMatrix<double>& >::type A(ASEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type A(ASEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type b(bSEXP);
     Rcpp::traits::input_parameter< unsigned int >::type pivot(pivotSEXP);
     Rcpp::traits::input_parameter< unsigned int >::type ordering(orderingSEXP);
@@ -785,12 +785,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // solve_sparse_LSCG
-Rcpp::List solve_sparse_LSCG(const Eigen::MappedSparseMatrix<double>& A, const Eigen::Map<Eigen::MatrixXd> b, const Eigen::Map<Eigen::MatrixXd> x0, double tol, int maxit, unsigned int precond);
+Rcpp::List solve_sparse_LSCG(const Eigen::Map<Eigen::SparseMatrix<double>>& A, const Eigen::Map<Eigen::MatrixXd> b, const Eigen::Map<Eigen::MatrixXd> x0, double tol, int maxit, unsigned int precond);
 RcppExport SEXP _L0glm_solve_sparse_LSCG(SEXP ASEXP, SEXP bSEXP, SEXP x0SEXP, SEXP tolSEXP, SEXP maxitSEXP, SEXP precondSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Eigen::MappedSparseMatrix<double>& >::type A(ASEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type A(ASEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type b(bSEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type x0(x0SEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
@@ -817,12 +817,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // solve_sparse_CG
-Rcpp::List solve_sparse_CG(Eigen::MappedSparseMatrix<double>& A, Eigen::Map<Eigen::MatrixXd> b, Eigen::Map<Eigen::MatrixXd> x0, double tol, int maxit, unsigned int precond);
+Rcpp::List solve_sparse_CG(Eigen::Map<Eigen::SparseMatrix<double>>& A, Eigen::Map<Eigen::MatrixXd> b, Eigen::Map<Eigen::MatrixXd> x0, double tol, int maxit, unsigned int precond);
 RcppExport SEXP _L0glm_solve_sparse_CG(SEXP ASEXP, SEXP bSEXP, SEXP x0SEXP, SEXP tolSEXP, SEXP maxitSEXP, SEXP precondSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Eigen::MappedSparseMatrix<double>& >::type A(ASEXP);
+    Rcpp::traits::input_parameter< Eigen::Map<Eigen::SparseMatrix<double>>& >::type A(ASEXP);
     Rcpp::traits::input_parameter< Eigen::Map<Eigen::MatrixXd> >::type b(bSEXP);
     Rcpp::traits::input_parameter< Eigen::Map<Eigen::MatrixXd> >::type x0(x0SEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);

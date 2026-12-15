@@ -37,12 +37,12 @@ inline bool relaxed_identifiable(const Eigen::Map<Eigen::MatrixXd>& X,
  for(int j=0;j<(int)columns.size();++j)for(int i=0;i<(int)rows.size();++i)A(i,j)=X(rows[i],columns[j]);
  return relaxed_full_rank(std::move(A));
 }
-inline bool relaxed_identifiable(const Eigen::MappedSparseMatrix<double>& X,
+inline bool relaxed_identifiable(const Eigen::Map<Eigen::SparseMatrix<double>>& X,
  const std::vector<int>& rows,const std::vector<int>& columns) {
  if(columns.size()>rows.size())return false;
  std::vector<int> index(X.rows(),-1);for(int i=0;i<(int)rows.size();++i)index[rows[i]]=i;
  std::vector<Eigen::Triplet<double>> entries;
- for(int j=0;j<(int)columns.size();++j)for(Eigen::MappedSparseMatrix<double>::InnerIterator it(X,columns[j]);it;++it)
+ for(int j=0;j<(int)columns.size();++j)for(Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator it(X,columns[j]);it;++it)
   if(index[it.row()]>=0&&it.value()!=0)entries.emplace_back(index[it.row()],j,it.value());
  Eigen::SparseMatrix<double> A(rows.size(),columns.size());A.setFromTriplets(entries.begin(),entries.end());
  return relaxed_full_rank(std::move(A));

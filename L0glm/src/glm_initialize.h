@@ -2,7 +2,7 @@
 #define L0GLM_INITIALIZE_H
 
 using DenseDesign=Eigen::Map<MatrixXd>;
-using SparseDesign=Eigen::MappedSparseMatrix<double>;
+using SparseDesign=Eigen::Map<Eigen::SparseMatrix<double>>;
 
 inline MatrixXd sym_gram(const Eigen::Ref<const MatrixXd>& A) {
  const int n=A.rows(),p=A.cols();MatrixXd G=MatrixXd::Zero(p,p);

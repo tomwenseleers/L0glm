@@ -37,7 +37,7 @@ double solver_workspace_budget_cpp(double requested=-1,int nthreads=1) {
 // [[Rcpp::export(rng = false)]]
 double solver_workspace_estimate_cpp(SEXP design,bool gram=true,bool rows=false) {
   if(Rf_isS4(design)) {
-    auto X=Rcpp::as<Eigen::MappedSparseMatrix<double>>(design);
+    auto X=Rcpp::as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
     return gram?L0glm::gram_workspace(X,rows):L0glm::matrix_workspace(X);
   }
   Rcpp::NumericMatrix mat(design);Eigen::Map<Eigen::MatrixXd> X(mat.begin(),mat.nrow(),mat.ncol());
@@ -45,7 +45,7 @@ double solver_workspace_estimate_cpp(SEXP design,bool gram=true,bool rows=false)
 }
 // [[Rcpp::export(rng = false)]]
 double solver_sparse_workspace_cpp(SEXP design,bool rows,double budget) {
-  auto X=Rcpp::as<Eigen::MappedSparseMatrix<double>>(design);
+  auto X=Rcpp::as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
   return L0glm::sparse_gram_workspace(X,rows,budget);
 }
 // [[Rcpp::export(rng = false)]]
@@ -56,7 +56,7 @@ Rcpp::List ridge_matrixfree_cpp(SEXP design,Eigen::VectorXd y,Eigen::VectorXd pe
      !center.allFinite()||!start.allFinite())Rcpp::stop("Invalid matrix-free ridge inputs.");};
   L0glm::MatrixFreeResult result;
   if(Rf_isS4(design)) {
-    auto X=Rcpp::as<Eigen::MappedSparseMatrix<double>>(design);
+    auto X=Rcpp::as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
     validate(X.rows(),X.cols());
     result=dual?L0glm::matrixfree_dual(X,y,penalty,center,tol,maxit):
       L0glm::matrixfree_ridge(X,y,penalty,center,start,tol,maxit);

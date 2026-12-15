@@ -117,10 +117,10 @@ VectorXd predict(const Eigen::Map<MatrixXd>& X,const VectorXd& b,const VectorXd&
   F77_CALL(daxpy)(&n,&b[j],X.col(j).data(),&inc,value.data(),&inc);
  return offset+value;
 }
-VectorXd predict(const Eigen::MappedSparseMatrix<double>& X,const VectorXd& b,const VectorXd& offset) {
+VectorXd predict(const Eigen::Map<Eigen::SparseMatrix<double>>& X,const VectorXd& b,const VectorXd& offset) {
  VectorXd value=VectorXd::Zero(X.rows());
  for(int j=0;j<X.cols();++j)if(b[j]!=0)
-  for(Eigen::MappedSparseMatrix<double>::InnerIterator it(X,j);it;++it)value[it.row()]+=it.value()*b[j];
+  for(Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator it(X,j);it;++it)value[it.row()]+=it.value()*b[j];
  return offset+value;
 }
 #include "scale_step.h"
@@ -176,7 +176,7 @@ VectorXd ridge(const Eigen::Map<MatrixXd>& X,const VectorXd& z,const VectorXd& W
  for(int j=0;j<p;++j)previous[active[j]]=fit[j]/scale[active[j]];
  return previous;
 }
-VectorXd ridge(const Eigen::MappedSparseMatrix<double>& X,const VectorXd& z,const VectorXd& W,
+VectorXd ridge(const Eigen::Map<Eigen::SparseMatrix<double>>& X,const VectorXd& z,const VectorXd& W,
   const std::vector<int>& active,const VectorXd& penalties,const VectorXd& prior,
   const VectorXd& scale,VectorXd previous,bool& failed,MatrixXd& cacheG,VectorXd& cacheXY,
   VectorXd& cacheW,bool cache,bool cache_weights,bool polish,const VectorXd& lower,const VectorXd& upper,
@@ -237,7 +237,7 @@ void fit(const Design& X,State& s,const Family& f,const SolverControl& control) 
   }
   if(active.empty()){s.eta=s.offset;for(int i=0;i<n;++i)s.mu[i]=f.mean(s.eta[i]);s.converged=true;break;}
     const bool fast_llt=!control.external()&&control.method==0&&control.pivot==0&&control.ordering==0&&
-      (!control.rowaug||std::is_same_v<Design,Eigen::MappedSparseMatrix<double>>);
+      (!control.rowaug||std::is_same_v<Design,Eigen::Map<Eigen::SparseMatrix<double>>>);
     VectorXd candidate=fast_llt?ridge(X,s.z,s.W,active,s.lambdas,s.prior,s.scale,s.beta,s.solver_failed,
       s.cacheG,s.cacheXY,s.cacheW,s.cache,s.cache_weights,control.polish,s.lower,s.upper,control.cache_selected?&workspace:nullptr,control.workspace,&s.sharedG):ridge_selected(X,s,active,control,iteration+1,control.cache_selected?&workspace:nullptr);
   for(int j=0;j<p;++j)candidate[j]=std::max(s.lower[j],std::min(s.upper[j],candidate[j]));
@@ -333,7 +333,7 @@ void prefill_shared_gram(const Eigen::Map<MatrixXd>& X,std::vector<State>& state
    s.sharedG=common;s.cacheXY=VectorXd::Zero(p);s.cacheW=multiplier*s.w;
  }
 }
-void prefill_shared_gram(const Eigen::MappedSparseMatrix<double>&,
+void prefill_shared_gram(const Eigen::Map<Eigen::SparseMatrix<double>>&,
  std::vector<State>&,const Family&) {}
 template<class Design> std::vector<State> load_states(const Design& X,List contexts) {
   std::vector<State> states(contexts.size());
@@ -381,7 +381,7 @@ List glm_extended_cpp(SEXP design,List context,int family,int link,double theta=
     -R::qnorm5(L0glmNative::eps,0,1,1,0),-R::qcauchy(L0glmNative::eps,0,1,1,0)};
   L0glmNative::SolverControl control(solver_control,solver_bridge,nthreads);
   if(Rf_isS4(design)) {
-    Eigen::MappedSparseMatrix<double> X=as<Eigen::MappedSparseMatrix<double>>(design);
+    Eigen::Map<Eigen::SparseMatrix<double>> X=as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
     return L0glmNative::extended_pass(X,context,spec,control,nthreads);
   }
   NumericMatrix mat(design);Eigen::Map<Eigen::MatrixXd> X(mat.begin(),mat.nrow(),mat.ncol());
@@ -396,7 +396,7 @@ List glm_predictor_group_cpp(SEXP design,List context,int family,int link,double
  L0glmNative::SolverControl control(solver_control,solver_bridge,nthreads);
  nthreads=std::max(1,nthreads);
  if(Rf_isS4(design)) {
-   Eigen::MappedSparseMatrix<double> X=as<Eigen::MappedSparseMatrix<double>>(design);
+   Eigen::Map<Eigen::SparseMatrix<double>> X=as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
    return L0glmNative::predictor_group_pass(X,context,spec,control,nthreads,cache);
  }
  NumericMatrix mat(design);Eigen::Map<MatrixXd> X(mat.begin(),mat.nrow(),mat.ncol());
@@ -412,7 +412,7 @@ List glm_native_cpp(SEXP design,List contexts,int family,int link,double theta=1
  auto stream=as<std::vector<double>>(probes);
   L0glmNative::SolverControl control(solver_control,solver_bridge,nthreads);
  if(Rf_isS4(design)) {
-  Eigen::MappedSparseMatrix<double> X=as<Eigen::MappedSparseMatrix<double>>(design);
+  Eigen::Map<Eigen::SparseMatrix<double>> X=as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
     return L0glmNative::model(X,contexts,spec,stream,nthreads,max_passes,relaxed,nonnegative,control,executor);
  }
  NumericMatrix mat(design);Eigen::Map<MatrixXd> X(mat.begin(),mat.nrow(),mat.ncol());
@@ -426,7 +426,7 @@ List glm_native_pass_cpp(SEXP design,List contexts,int family,int link,double th
     -R::qnorm5(L0glmNative::eps,0,1,1,0),-R::qcauchy(L0glmNative::eps,0,1,1,0)};
   auto stream=as<std::vector<double>>(probes);L0glmNative::SolverControl control(solver_control,solver_bridge,1);
   if(Rf_isS4(design)) {
-    Eigen::MappedSparseMatrix<double> X=as<Eigen::MappedSparseMatrix<double>>(design);
+    Eigen::Map<Eigen::SparseMatrix<double>> X=as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
     return L0glmNative::channel_pass(X,contexts,spec,stream,control);
   }
   NumericMatrix mat(design);Eigen::Map<MatrixXd> X(mat.begin(),mat.nrow(),mat.ncol());
@@ -436,9 +436,9 @@ List glm_native_pass_cpp(SEXP design,List contexts,int family,int link,double th
 Eigen::MatrixXd ridge_pilot_residual_cpp(SEXP design,Eigen::MatrixXd nuisance,Eigen::MatrixXd rhs,double tau=1e-6) {
   if(nuisance.rows()!=rhs.rows()||tau<=0||!std::isfinite(tau))stop("Invalid pilot dimensions or ridge penalty.");
   if(Rf_isS4(design)) {
-    Eigen::MappedSparseMatrix<double> X=as<Eigen::MappedSparseMatrix<double>>(design);
+    Eigen::Map<Eigen::SparseMatrix<double>> X=as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
     if(X.rows()!=rhs.rows())stop("Invalid pilot design dimensions.");
-    L0glmNative::PilotOperator<Eigen::MappedSparseMatrix<double>,L0glmNative::SparseFactor> op(X,nuisance,tau,0);
+    L0glmNative::PilotOperator<Eigen::Map<Eigen::SparseMatrix<double>>,L0glmNative::SparseFactor> op(X,nuisance,tau,0);
     return op.apply(rhs);
   }
   NumericMatrix mat(design);Eigen::Map<MatrixXd> X(mat.begin(),mat.nrow(),mat.ncol());
@@ -449,7 +449,7 @@ Eigen::MatrixXd ridge_pilot_residual_cpp(SEXP design,Eigen::MatrixXd nuisance,Ei
 List signal_start_cpp(SEXP design,NumericMatrix Y,NumericMatrix offset,NumericMatrix weights,
  NumericMatrix prior,IntegerVector mandatory,int nthreads=1) {
  if(Rf_isS4(design)) {
-  Eigen::MappedSparseMatrix<double> X=as<Eigen::MappedSparseMatrix<double>>(design);
+  Eigen::Map<Eigen::SparseMatrix<double>> X=as<Eigen::Map<Eigen::SparseMatrix<double>>>(design);
   return L0glmNative::signal_matrix(X,Y,offset,weights,prior,mandatory,nthreads);
  }
  NumericMatrix mat(design);Eigen::Map<MatrixXd> X(mat.begin(),mat.nrow(),mat.ncol());

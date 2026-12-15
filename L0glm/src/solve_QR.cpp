@@ -49,7 +49,7 @@ SolverResult qr_solve(SparseRef matrix, DenseRef rhs, unsigned int,
 }
 
 // [[Rcpp::export]]
-Rcpp::List solve_sparse_QR(const Eigen::MappedSparseMatrix<double> &A,
+Rcpp::List solve_sparse_QR(const Eigen::Map<Eigen::SparseMatrix<double>> &A,
                            const Eigen::Map<Eigen::MatrixXd> b,
                            unsigned int ordering = 1) {
   if (ordering > 2)

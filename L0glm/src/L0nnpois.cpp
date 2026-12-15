@@ -129,7 +129,7 @@ inline VectorXd predict_dense(const Map<MatrixXd>& X, const VectorXd& offset,
   return eta;
 }
 
-inline VectorXd predict_sparse(const Eigen::MappedSparseMatrix<double>& X,
+inline VectorXd predict_sparse(const Eigen::Map<Eigen::SparseMatrix<double>>& X,
                                const VectorXd& offset,
                                const std::vector<int>& vars,
                                const VectorXd& beta) {
@@ -138,7 +138,7 @@ inline VectorXd predict_sparse(const Eigen::MappedSparseMatrix<double>& X,
     const double bj = beta[j];
     if (bj == 0.0) continue;
     const int col = vars[j];
-    for (Eigen::MappedSparseMatrix<double>::InnerIterator it(X, col); it; ++it) {
+    for (Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator it(X, col); it; ++it) {
       eta[it.row()] += it.value() * bj;
     }
   }
@@ -192,7 +192,7 @@ inline VectorXd init_start_dense(const Map<MatrixXd>& X, const VectorXd& y,
   return beta;
 }
 
-inline VectorXd init_start_sparse(const Eigen::MappedSparseMatrix<double>& X,
+inline VectorXd init_start_sparse(const Eigen::Map<Eigen::SparseMatrix<double>>& X,
                                   const VectorXd& y,
                                   const VectorXd& mu,
                                   const VectorXd& prior_weights,
@@ -216,7 +216,7 @@ inline VectorXd init_start_sparse(const Eigen::MappedSparseMatrix<double>& X,
     numer[j] = penalty[j] * prior_mean[j];
     denom[j] = penalty[j];
     const int col = vars[j];
-    for (Eigen::MappedSparseMatrix<double>::InnerIterator it(X, col); it; ++it) {
+    for (Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator it(X, col); it; ++it) {
       const int row = it.row();
       const double wi = w[row];
       if (wi == 0.0) continue;
@@ -262,7 +262,7 @@ inline VectorXd solve_ridge_dense(const Map<MatrixXd>& X,const VectorXd& z,
   sol=constrain_vec(sol);for(int j=0;j<k;++j)sol[j]/=scale[j];return sol;
 }
 
-inline VectorXd solve_ridge_sparse(const Eigen::MappedSparseMatrix<double>& X,const VectorXd& z,
+inline VectorXd solve_ridge_sparse(const Eigen::Map<Eigen::SparseMatrix<double>>& X,const VectorXd& z,
   const VectorXd& w,const std::vector<int>& vars,const std::vector<int>& active,
   const VectorXd& lambdas,const VectorXd& prior_mean,const VectorXd& scaling,
   const VectorXd& start,bool natural_ordering,bool polish,L0glm::RidgeWorkspace<SparseMatrix<double>>& work) {
@@ -535,8 +535,8 @@ FitResult fit_channel_impl<Map<MatrixXd> >(const Map<MatrixXd>& X,
 }
 
 template <>
-FitResult fit_channel_impl<Eigen::MappedSparseMatrix<double> >(
-    const Eigen::MappedSparseMatrix<double>& X,
+FitResult fit_channel_impl<Eigen::Map<Eigen::SparseMatrix<double>> >(
+    const Eigen::Map<Eigen::SparseMatrix<double>>& X,
     const MatrixXd& Y,
     const MatrixXd& prior_weights,
     const MatrixXd& Offset,
@@ -990,7 +990,7 @@ Rcpp::List L0nnpois_dense_cpp(const Eigen::Map<Eigen::MatrixXd>& X,
 }
 
 // [[Rcpp::export]]
-Rcpp::List L0nnpois_sparse_cpp(const Eigen::MappedSparseMatrix<double>& X,
+Rcpp::List L0nnpois_sparse_cpp(const Eigen::Map<Eigen::SparseMatrix<double>>& X,
                                const Eigen::Map<Eigen::MatrixXd>& y,
                                const Eigen::Map<Eigen::MatrixXd>& weights,
                                const Eigen::Map<Eigen::MatrixXd>& offset,
@@ -1011,7 +1011,7 @@ Rcpp::List L0nnpois_sparse_cpp(const Eigen::MappedSparseMatrix<double>& X,
                                Rcpp::Nullable<Rcpp::List> validation = R_NilValue,
                                bool refit_only = false, bool nonnegative_polish = false,
                                Rcpp::Nullable<Rcpp::NumericMatrix> initial_mu = R_NilValue) {
-  return fit_all_impl<Eigen::MappedSparseMatrix<double> >(
+  return fit_all_impl<Eigen::Map<Eigen::SparseMatrix<double>> >(
     X, y, weights, offset, prior_mean, start, always_include,
     lambda, normalize, scaling, grouped, relaxed, group_maxit, maxit,
     thresh, tol, nthreads, natural_ordering, validation, refit_only, nonnegative_polish, initial_mu);

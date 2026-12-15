@@ -13,7 +13,7 @@ Rcpp::List boundary_dense_cpp(const Eigen::Map<Eigen::MatrixXd>& X,
     Rcpp::Named("removed")=removed);
 }
 // [[Rcpp::export]]
-Rcpp::List boundary_sparse_cpp(const Eigen::MappedSparseMatrix<double>& X,
+Rcpp::List boundary_sparse_cpp(const Eigen::Map<Eigen::SparseMatrix<double>>& X,
   Eigen::VectorXd y,Eigen::VectorXd weights,Eigen::VectorXd beta,
   Eigen::VectorXd eta,Eigen::VectorXd lower,int family,bool nonnegative_components=false) {
   const int removed=L0glm::boundary_identity(X,y,weights,beta,eta,lower,family,nonnegative_components);

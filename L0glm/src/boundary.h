@@ -4,8 +4,8 @@
 namespace L0glm {
 // Conditional endpoint tests share the same arithmetic for both storage types.
 template<class Function>
-inline void boundary_column(const Eigen::MappedSparseMatrix<double>& X,int j,Function f) {
-  for(Eigen::MappedSparseMatrix<double>::InnerIterator it(X,j);it;++it)
+inline void boundary_column(const Eigen::Map<Eigen::SparseMatrix<double>>& X,int j,Function f) {
+  for(Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator it(X,j);it;++it)
     if(it.value()!=0.0) f(it.row(),it.value());
 }
 template<class Function>
@@ -13,9 +13,9 @@ inline void boundary_column(const Eigen::Map<Eigen::MatrixXd>& X,int j,Function 
   for(int i=0;i<X.rows();++i) if(X(i,j)!=0.0) f(i,X(i,j));
 }
 
-inline bool boundary_nonnegative(const Eigen::MappedSparseMatrix<double>& X) {
+inline bool boundary_nonnegative(const Eigen::Map<Eigen::SparseMatrix<double>>& X) {
   for(int j=0;j<X.outerSize();++j)
-    for(Eigen::MappedSparseMatrix<double>::InnerIterator it(X,j);it;++it)
+    for(Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator it(X,j);it;++it)
       if(!(it.value()>=0.0)) return false;
   return true;
 }

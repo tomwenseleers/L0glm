@@ -37,7 +37,7 @@ SolverResult chol_solve(SparseRef matrix, DenseRef rhs, unsigned int pivot,
 }
 
 // [[Rcpp::export]]
-Rcpp::List solve_sparse_chol(const Eigen::MappedSparseMatrix<double> &A,
+Rcpp::List solve_sparse_chol(const Eigen::Map<Eigen::SparseMatrix<double>> &A,
                              const Eigen::Map<Eigen::MatrixXd> b,
                              unsigned int pivot = 1, unsigned int ordering = 0) {
   if (ordering > 1) {

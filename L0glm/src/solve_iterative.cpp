@@ -159,7 +159,7 @@ SolverResult lscg_solve(SparseRef A, DenseRef b, DenseRef guess, double tol,
 }
 
 // [[Rcpp::export]]
-Rcpp::List solve_sparse_LSCG(const Eigen::MappedSparseMatrix<double> &A,
+Rcpp::List solve_sparse_LSCG(const Eigen::Map<Eigen::SparseMatrix<double>> &A,
                              const Eigen::Map<Eigen::MatrixXd> b,
                              const Eigen::Map<Eigen::MatrixXd> x0,
                              double tol = 0, int maxit = 0, unsigned int precond = 2) {
@@ -178,7 +178,7 @@ Rcpp::List solve_dense_LSCG(const Rcpp::NumericMatrix& A,
 }
 
 // [[Rcpp::export]]
-Rcpp::List solve_sparse_CG(Eigen::MappedSparseMatrix<double> &A, Eigen::Map<Eigen::MatrixXd> b,
+Rcpp::List solve_sparse_CG(Eigen::Map<Eigen::SparseMatrix<double>> &A, Eigen::Map<Eigen::MatrixXd> b,
                            Eigen::Map<Eigen::MatrixXd> x0, double tol = 0, int maxit = 0,
                            unsigned int precond = 2) {
   return L0glm::cg_solve(L0glm::SparseRef(A), b, x0, tol, maxit,
