@@ -61,6 +61,6 @@ Suggests:
     survival,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Remotes: jaredhuling/ordinis
 Config/Needs/website: pkgdown, knitr, rmarkdown, mgcv, survival, magick
