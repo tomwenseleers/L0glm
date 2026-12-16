@@ -67,6 +67,10 @@ across orders. The returned `dispersion` is marginal \eqn{c_0}, `lag1` is
 suppressed by high-order differences. Quieter rows or a supplied pilot can
 reduce contamination from peaks. More extensive serial dependence requires
 a richer covariance model.
+With two valid orders, the lag-one fit solves the two moment equations
+directly. With more orders it uses weighted least squares via QR.
+Both fits compare feasible solutions with the boundary solutions at
+zero spectral density at either endpoint.
 }
 \examples{
 set.seed(4)

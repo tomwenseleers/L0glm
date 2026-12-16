@@ -57,13 +57,14 @@ L0glm is the statistical fitting and variable-selection layer of a three-package
 
 ## Installation
 
+On Windows, install [Rtools45](https://cran.r-project.org/bin/windows/Rtools/rtools45/rtools.html) before building from GitHub with R 4.5 or 4.6. Restart RStudio after installing Rtools.
+
 ```r
 install.packages("remotes")
 remotes::install_github("tomwenseleers/L0glm", subdir="L0glm")
 ```
 
-The source package is in `L0glm/`. Windows source installation requires
-[Rtools](https://cran.r-project.org/bin/windows/Rtools/).
+The source package is in `L0glm/`.
 The special-family examples use `mgcv`; Cox also uses `survival`.
 
 ## One million predictor example
@@ -299,7 +300,7 @@ appreciate a citation to the package:
 
 Wenseleers T, Lanzas L, Vanderaa C (2026).
 *L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models*.
-R package version 0.2.0.9007,
+R package version 0.2.0.9008,
 <https://tomwenseleers.github.io/L0glm/>.
 
 The [Authors and Citation page](https://tomwenseleers.github.io/L0glm/authors.html#citation) also provides the

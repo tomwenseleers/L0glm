@@ -35,6 +35,10 @@
 #' suppressed by high-order differences. Quieter rows or a supplied pilot can
 #' reduce contamination from peaks. More extensive serial dependence requires
 #' a richer covariance model.
+#' With two valid orders, the lag-one fit solves the two moment equations
+#' directly. With more orders it uses weighted least squares via QR.
+#' Both fits compare feasible solutions with the boundary solutions at
+#' zero spectral density at either endpoint.
 #'
 #' @return A list with per-order channel and pooled estimates, summaries
 #'   `channel` and `pooled`, estimation method and covariance model.
@@ -119,7 +123,14 @@ temporalDispersion <- function(y, family = stats::quasipoisson("identity"),
     # Parameterize by nonnegative spectrum endpoints to ensure a valid covariance.
     r <- d$order[valid];v <- value[valid];weight <- sqrt(d$cells[valid] / max(d$cells[valid]))
     t <- 1 / (2 * (r + 1));A <- cbind(t, 1 - t) * weight;z <- v * weight
-    unconstrained <- stats::lm.fit(A, z)$coefficients
+    # Two distinct orders determine both endpoints exactly. Solve this
+    # square system directly, avoiding platform-dependent QR roundoff in
+    # the dispersion subsequently used for sparse model selection.
+    unconstrained <- if (length(r) == 2L) {
+      det <- A[1L, 1L] * A[2L, 2L] - A[2L, 1L] * A[1L, 2L]
+      c(z[1L] * A[2L, 2L] - z[2L] * A[1L, 2L],
+        z[2L] * A[1L, 1L] - z[1L] * A[2L, 1L]) / det
+    } else stats::lm.fit(A, z)$coefficients
     candidates <- rbind(c(0, 0),
       c(max(0, sum(A[, 1] * z) / sum(A[, 1]^2)), 0),
       c(0, max(0, sum(A[, 2] * z) / sum(A[, 2]^2))))

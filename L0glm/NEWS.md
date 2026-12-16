@@ -1,3 +1,11 @@
+# L0glm 0.2.0.9008
+
+* With two valid temporal difference orders, `temporalDispersion()` now
+  solves the lag-one moment equations directly. This avoids small differences
+  between QR implementations propagating into sparse peak selection.
+  The nonnegative endpoint constraints and the fit to three or more orders
+  are unchanged.
+
 # L0glm 0.2.0.9007
 
 * Fitting scopes use native BLAS and OpenMP thread control, removing the

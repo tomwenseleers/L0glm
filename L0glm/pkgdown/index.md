@@ -47,6 +47,8 @@ where it matters, producing sparse models with excellent support recovery.
 
 ## Installation
 
+On Windows, install [Rtools45](https://cran.r-project.org/bin/windows/Rtools/rtools45/rtools.html) before building from GitHub with R 4.5 or 4.6. Restart RStudio after installing Rtools.
+
 ```r
 install.packages("remotes")
 remotes::install_github("tomwenseleers/L0glm", subdir = "L0glm")
@@ -193,7 +195,7 @@ appreciate a citation to the package:
 
 Wenseleers T, Lanzas L, Vanderaa C (2026).
 *L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models*.
-R package version 0.2.0.9007,
+R package version 0.2.0.9008,
 <https://tomwenseleers.github.io/L0glm/>.
 
 The [Authors and Citation page](authors.html#citation) also provides the
