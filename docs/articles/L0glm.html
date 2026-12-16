@@ -99,11 +99,39 @@ one fitting interface.</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
+<div class="section level3">
+<h3 id="windows-x64-with-r-4-5-or-4-6">Windows x64 with R 4.5 or 4.6<a class="anchor" aria-label="anchor" href="#windows-x64-with-r-4-5-or-4-6"></a>
+</h3>
+<p><strong>No Rtools required.</strong> In a fresh R session, paste this
+block into the console. R selects the matching Windows binaries and
+installs the dependencies from CRAN.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"tomwenseleers/L0glm"</span>, subdir<span class="op">=</span><span class="st">"L0glm"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
+<span>  <span class="st">"L0glm"</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/L0glm"</span>,</span>
+<span>            <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"win.binary"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/">L0glm</a></span><span class="op">)</span></span></code></pre></div>
-<p>Windows source installation requires <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>.</p>
+<p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/L0glm/">library(L0glm)</a></code>.</p>
+<p>If you already have the dependencies, you can also download L0glm
+0.2.0.9008 for manual installation. Choose the ZIP that matches your R
+version.</p>
+<p><a href="https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9008.zip" class="external-link">R
+4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9008.zip" class="external-link">R
+4.6.x ZIP</a></p>
+</div>
+<div class="section level3">
+<h3 id="building-from-source">Building from source<a class="anchor" aria-label="anchor" href="#building-from-source"></a>
+</h3>
+<p>Use this option on macOS or Linux with the R build tools installed,
+or to compile the development version on Windows. Windows source builds
+require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>
+(Rtools45 for R 4.5 and 4.6).</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"tomwenseleers/L0glm"</span>, subdir <span class="op">=</span> <span class="st">"L0glm"</span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="start-with-a-small-model">Start with a small model<a class="anchor" aria-label="anchor" href="#start-with-a-small-model"></a>
@@ -112,7 +140,7 @@ one fitting interface.</p>
 <code><a href="../reference/l0glmFit.html">l0glmFit()</a></code>. A GIC preset provides a single penalty value
 for variable selection. Criterion-checked support refinement can reduce
 shrinkage and improve the selected model.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simul.html">simul</a></span><span class="op">(</span><span class="st">"normal"</span>, n<span class="op">=</span><span class="fl">200L</span>, p<span class="op">=</span><span class="fl">80L</span>, n_nonzero<span class="op">=</span><span class="fl">6L</span>, seed<span class="op">=</span><span class="fl">42L</span><span class="op">)</span></span>
 <span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/l0glmFit.html">l0glmFit</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">X</span>, <span class="va">sim</span><span class="op">$</span><span class="va">y</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span>, lambda<span class="op">=</span><span class="st">"gic"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">small</span><span class="op">)</span><span class="op">)</span> <span class="op">!=</span> <span class="fl">0</span><span class="op">)</span></span>
@@ -138,7 +166,7 @@ offsets and constraints.</p>
 million predictors</strong> with 1,000 observations. A single call fits
 the model using the package defaults. The dense design occupies about 8
 GB; data generation is excluded from the fitting time.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1000L</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fl">1000000L</span></span>
@@ -193,7 +221,7 @@ preset.</p>
 <!-- BEGIN million-path-summary -->
 <p>The best grid value is <strong>26.70</strong>, with a GIC preset of
 <strong>26.70</strong>. <!-- END million-path-summary --></p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tuned</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/l0glmTune.html">l0glmTune</a></span><span class="op">(</span><span class="va">X</span>, <span class="va">y</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span>, tune<span class="op">=</span><span class="st">"gic"</span>,</span>
 <span>  nlambda<span class="op">=</span><span class="fl">10L</span>, prop_range<span class="op">=</span><span class="fl">.25</span>, screen.path<span class="op">=</span><span class="st">"preset"</span>, coefs.true<span class="op">=</span><span class="va">beta</span>, plot<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lambda_best<span class="op">=</span><span class="va">tuned</span><span class="op">$</span><span class="va">lambda_best</span>, lambda_preset<span class="op">=</span><span class="va">tuned</span><span class="op">$</span><span class="va">lambda_preset</span><span class="op">)</span></span></code></pre></div>
@@ -211,7 +239,7 @@ confidence bars and the one-standard-error model.</p>
 <div class="section level2">
 <h2 id="predict-and-inspect">Predict and inspect<a class="anchor" aria-label="anchor" href="#predict-and-inspect"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">X</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, , drop<span class="op">=</span><span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>logLik<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>, AIC<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, BIC<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, GIC<span class="op">=</span><span class="fu"><a href="../reference/model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>

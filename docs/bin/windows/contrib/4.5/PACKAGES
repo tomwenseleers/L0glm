@@ -1,0 +1,12 @@
+Package: L0glm
+Version: 0.2.0.9008
+Depends: R (>= 3.5.0)
+Imports: Matrix, Rcpp, rlang, digest, abess, dynamicTreeCut,
+        fastcluster, L0Learn, glmnet, osqp, qlcMatrix, methods, scales,
+        statmod
+LinkingTo: Rcpp, RcppEigen, bigmemory, BH
+Suggests: biglasso, bigmemory, DelayedArray, HDF5Array, rhdf5,
+        pgenlibr, MASS, mgcv, grpreg, knitr, nnet, ncvreg, ordinis,
+        pkgload, pkgdown, rmarkdown, SIS, survival, testthat (>= 3.0.0)
+License: GPL (>= 2)
+Archs: x64

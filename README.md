@@ -54,15 +54,36 @@ L0glm is the statistical fitting and variable-selection layer of a three-package
 
 ## Installation
 
-On Windows, install [Rtools45](https://cran.r-project.org/bin/windows/Rtools/rtools45/rtools.html) before building from GitHub with R 4.5 or 4.6. Restart RStudio after installing Rtools.
+### Windows x64 with R 4.5 or 4.6
+
+**No Rtools required.** In a fresh R session, paste this block into the console. R selects the matching Windows binaries and installs the dependencies from CRAN.
+
+```r
+install.packages(
+  "L0glm",
+  repos = c("https://tomwenseleers.github.io/L0glm",
+            "https://cloud.r-project.org"),
+  type = "win.binary"
+)
+library(L0glm)
+```
+
+In later sessions, just run `library(L0glm)`.
+
+If you already have the dependencies, you can also download L0glm 0.2.0.9008 for manual installation. Choose the ZIP that matches your R version.
+
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9008.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9008.zip)
+
+### Building from source
+
+Use this option on macOS or Linux with the R build tools installed, or to compile the development version on Windows. Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/) (Rtools45 for R 4.5 and 4.6).
 
 ```r
 install.packages("remotes")
-remotes::install_github("tomwenseleers/L0glm", subdir="L0glm")
+remotes::install_github("tomwenseleers/L0glm", subdir = "L0glm")
 ```
 
-The source package is in `L0glm/`.
-The special-family examples use `mgcv`; Cox also uses `survival`.
+The special-family examples use `mgcv`, and the Cox examples also use `survival`.
 
 ## One million predictor example
 
