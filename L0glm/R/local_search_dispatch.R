@@ -49,6 +49,21 @@
 #' a conditional block can be omitted from its coefficient solve for fixed
 #' noise parameters; full-data likelihood scoring and Cox risk sets are retained.
 #'
+#' If the usual moves stall, single-response GLMs and negative binomial
+#' fits can replace two selected predictors simultaneously. For every pair
+#' of removable predictors, the search scores every pair on a shortlist of
+#' eligible replacements. It uses the current weighted quadratic approximation
+#' with the retained terms profiled out. For unrestricted Gaussian least
+#' squares this ranks full-rank exchanges by refitted residual sum of squares.
+#' The best positive proposal goes through the same constrained refit and
+#' objective check as any other move. An accepted exchange restarts the
+#' ordinary search within the remaining budget.
+#'
+#' This additional step requires at most `size.max` active coordinates,
+#' including mandatory terms, even with `local.search=TRUE`. It skips
+#' singular active information, unsupported workspace sizes, validation
+#' targets, predictor groups, multichannel models, multinomial and Cox fits.
+#'
 #' A fixed screening pool is fitted in reduced predictor coordinates. This
 #' avoids allocating original-design coefficient arrays for every candidate.
 #' All criteria retain the original predictor count, and final coefficients,
@@ -74,7 +89,12 @@
 #' \item{`maxit`, `max.evals`}{At most 12 search rounds and 160 candidate solves
 #' by default. The final full-support polish may add one solve.}
 #' \item{`top`, `drop`, `max.swap`}{Two shortlisted additions, removals and
-#' simultaneous exchange terms by default.}
+#' simultaneous exchange terms by default. `max.swap=1L` limits exchanges
+#' to one predictor.}
+#' \item{`pair.width`}{Maximum number of incoming predictors in the additional
+#' two-for-two search. The default is 32. Larger pools use the leading
+#' efficient scores from the current fit. Use zero to skip this step or an
+#' integer of at least two to enable it.}
 #' \item{`scope`}{`"auto"` reuses the retained SIS/ISIS pool when available;
 #' otherwise all eligible predictors. `"screened"` explicitly requests that
 #' pool and `"all"` permits a full eligible-predictor scan.}
@@ -103,6 +123,11 @@
 #' accepted history, candidate counts, timings, stopping reason and compact
 #' `initial.fit` coefficients, adaptive penalties and noise parameters. These
 #' preserve the adaptive-ridge state separately from the refined estimates.
+#' For a pair search, `pair.trials` reports the number of eligible and
+#' shortlisted replacements, scores computed and singular or nonfinite
+#' trials skipped, the best working gain and the outgoing and incoming
+#' coefficient rows. `pair.seconds` measures ranking time excluding refits.
+#' A move labelled `swap2:i:j:k:l` replaces rows i and j with rows k and l.
 #' When reduced coordinates are used, `workspace` reports original and working
 #' coefficient-row counts.
 #' A bounded search reports its tested neighbourhood and budget; it does not
@@ -232,7 +257,7 @@ L0glm_local_control <- function(control, args=list()) {
   if(is.list(control))control$.endpoint <- NULL
   if (!is.null(args$screen.nthreads) && !"nthreads"%in%names(control))
     args$screen.nthreads <- L0glm_sis_threads(args$screen.nthreads)
-  defaults <- list(size.max=50L,top=2L,drop=2L,maxit=12L,max.evals=160L,max.swap=2L,
+  defaults <- list(size.max=50L,top=2L,drop=2L,maxit=12L,max.evals=160L,max.swap=2L,pair.width=32L,
     nthreads=if(is.null(args$screen.nthreads))1L else args$screen.nthreads,
     ncores=if(is.null(args$ncores))L0glm_default_ncores()else args$ncores,
     adjust.max=24L,scope="auto",target="IC",criterion=NULL,
@@ -243,10 +268,11 @@ L0glm_local_control <- function(control, args=list()) {
       any(!nzchar(names(control))) || anyDuplicated(names(control)))) ||
       any(!names(control)%in%names(defaults))) stop("Use named control.local entries; see ?local_search.",call.=FALSE)
   defaults[names(control)] <- control
-  for (name in c("top","drop","maxit","max.evals","max.swap","nthreads","ncores","refit.maxit","adjust.max","size.max")) {
+  for (name in c("top","drop","maxit","max.evals","max.swap","nthreads","ncores","refit.maxit","adjust.max","size.max","pair.width")) {
     value <- defaults[[name]]
     if (!is.numeric(value) || length(value)!=1L || !is.finite(value) ||
-        value<as.integer(!name%in%c("adjust.max","size.max")) || value!=floor(value))
+        value<as.integer(!name%in%c("adjust.max","size.max","pair.width")) || value!=floor(value) ||
+        name=="pair.width" && (value==1 || value>.Machine$integer.max))
       stop("Invalid control.local integer: ",name,call.=FALSE)
   }
   for (name in c("tol","mu.floor","refit.tol")) {

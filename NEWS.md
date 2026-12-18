@@ -1,3 +1,13 @@
+# L0glm 0.2.0.9009
+
+* When ordinary local moves stall, eligible single-response fits now score
+  simultaneous two-predictor exchanges. The best positive proposal must
+  improve the fitted objective after refitting. The default shortlist contains
+  up to 32 incoming predictors. Set `control.local = list(pair.width = 0L)`
+  to disable this step.
+* The sparse workspace estimator uses the package's existing Eigen header
+  to avoid a spurious GCC diagnostic when permuting a sparse Gram matrix.
+
 # L0glm 0.2.0.9008
 
 * With two valid temporal difference orders, `temporalDispersion()` now

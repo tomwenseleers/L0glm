@@ -1,7 +1,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include <RcppEigen.h>
+#include "eigen_diagnostics.h"
 #ifdef _WIN32
 #include <windows.h>
 #elif defined(__linux__)

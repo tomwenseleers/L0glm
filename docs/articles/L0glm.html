@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9008</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,10 +115,10 @@ installs the dependencies from CRAN.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/">L0glm</a></span><span class="op">)</span></span></code></pre></div>
 <p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/L0glm/">library(L0glm)</a></code>.</p>
 <p>If you already have the dependencies, you can also download L0glm
-0.2.0.9008 for manual installation. Choose the ZIP that matches your R
+0.2.0.9009 for manual installation. Choose the ZIP that matches your R
 version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9008.zip" class="external-link">R
-4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9008.zip" class="external-link">R
+<p><a href="https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9009.zip" class="external-link">R
+4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9009.zip" class="external-link">R
 4.6.x ZIP</a></p>
 </div>
 <div class="section level3">
@@ -193,7 +193,7 @@ GB; data generation is excluded from the fitting time.</p>
 <th align="right">MCC</th>
 </tr></thead>
 <tbody><tr class="odd">
-<td align="right">2.69</td>
+<td align="right">2.65</td>
 <td align="right">4195</td>
 <td align="right">46</td>
 <td align="right">0</td>
@@ -204,6 +204,12 @@ GB; data generation is excluded from the fitting time.</p>
 </tr></tbody>
 </table>
 <!-- END million-metrics --><p><img src="../million-coefficients.png" alt="True versus estimated coefficients for the one-million-predictor default L0glm fit." width="100%"></p>
+<p>For small active sets, the default local search can replace two
+selected predictors together when simpler moves stall. Inspect
+<code>fit$local.search$history</code> for accepted moves and
+<code>fit$local.search$pair.trials</code> for the best scored pairs. The
+<a href="performance.html#two-predictor-swaps">benchmark</a> gives an
+example where replacing either predictor alone fails.</p>
 <p>The true coefficients are used to evaluate recovery. Fitting uses
 only <code>X</code> and <code>y</code>. Returned coefficients retain all
 one million rows in a sparse matrix. The default automatic screening

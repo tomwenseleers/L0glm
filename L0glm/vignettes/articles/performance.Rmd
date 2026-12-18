@@ -17,10 +17,14 @@ used to assess both speed and recovery.
 ## One million predictor example
 
 <!-- BEGIN million-intro -->
-This Gaussian simulation has **one million predictors**, 1,000 observations and 60 nonzero effects. One default L0glm call takes **2.69 seconds** and recovers **46 true effects with no false positives**.
+This Gaussian simulation has **one million predictors**, 1,000 observations and 60 nonzero effects. One default L0glm call takes **2.65 seconds** and recovers **46 true effects with no false positives**.
 <!-- END million-intro -->
 
-L0glm uses its default GIC preset with ISIS screening and criterion-checked support refinement.
+The timed L0glm fit uses the GIC preset, ISIS with eight screening threads
+and local support refinement on the full dense design. The paired
+[timing comparison](#two-predictor-swaps) also includes the same design
+stored in a file-backed matrix.
+
 LASSO and fully relaxed LASSO search paths of up to 40 lambda values, selected
 by BIC or five-fold CV. BIC is included because GIC can select an empty LASSO
 model at this dimension; all methods are also evaluated using the common GIC.
@@ -28,7 +32,7 @@ model at this dimension; all methods are also evaluated using the common GIC.
 <!-- BEGIN million-comparison -->
 | Method | Selection | Seconds | GIC | TP | FP | FN | TN | F1 | MCC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **L0glm + ISIS** | **GIC preset** | **2.69** | **4195** | **46** | **0** | **14** | **999940** | **0.868** | **0.876** |
+| **L0glm + ISIS** | **GIC preset** | **2.65** | **4195** | **46** | **0** | **14** | **999940** | **0.868** | **0.876** |
 | LASSO | BIC path | 41.03 | 5789 | 34 | 20 | 26 | 999920 | 0.596 | 0.597 |
 | Relaxed LASSO | BIC path | 42.55 | 18650 | 43 | 753 | 17 | 999187 | 0.100 | 0.197 |
 | LASSO | 5-fold CV | 205.98 | 14106 | 42 | 373 | 18 | 999567 | 0.177 | 0.266 |
@@ -41,7 +45,7 @@ par(mar=c(4, 6.5, 2.8, 1), mgp=c(2.5, .6, 0), family="sans", cex.axis=.85,
   bg="white", col.axis="#34465d", col.lab="#34465d", col.main="#0a1930")
 labels <- c("L0glm + ISIS", "LASSO", "Relaxed LASSO")
 cols <- c("#087e83", "#8b5cc7", "#d04a78")
-seconds <- c(2.69, 205.98, 188.73)
+seconds <- c(2.65, 205.98, 188.73)
 plot(seconds, 3:1, log="x", xlim=c(min(1, min(seconds)/2), max(seconds)*1.8), ylim=c(.6, 3.4), pch=21, bg=cols,
   col=cols, cex=2.2, yaxt="n", xlab="Seconds (log scale)", ylab="", bty="n")
 axis(2, at=3:1, labels=labels, las=1, tick=FALSE, cex.axis=.9)
@@ -65,7 +69,7 @@ layout(1)
 ```
 
 <!-- BEGIN million-speed -->
-L0glm is **77× faster than five-fold-CV LASSO** in this comparison, recovering **46 true effects with no false positives**.
+L0glm is **78× faster than five-fold-CV LASSO** in this comparison, recovering **46 true effects with no false positives**.
 <!-- END million-speed -->
 
 See the [high-dimensional tutorial](high-dimensional.html) for the data setup
@@ -86,14 +90,14 @@ select from paths of up to 40 lambda values using the common GIC; ABESS searches
 support sizes 0–100. LASSO and fully relaxed LASSO are also tuned by five-fold CV.
 
 **Gaussian regression: 500 observations and 40 true effects.** L0glm matches
-ABESS's GIC and support recovery in **0.27 s versus 1.80 s**. Compared with
+ABESS's support recovery and test RMSE in **0.28 s versus 1.80 s**. Compared with
 CV LASSO, it recovers all 40 effects with an average of just 0.7 false positives
 and lower test RMSE.
 
 <!-- BEGIN difficulty-gaussian -->
 | Method | Selection | Test RMSE | TP | FP | F1 | MCC | Seconds |
 |:--|:--|--:|--:|--:|--:|--:|--:|
-| L0glm | GIC preset | 1.037 | 40.0 | 0.7 | 0.992 | 0.992 | 0.27 |
+| L0glm | GIC preset | 1.037 | 40.0 | 0.7 | 0.992 | 0.992 | 0.28 |
 | ABESS | GIC path | 1.037 | 40.0 | 0.7 | 0.992 | 0.992 | 1.80 |
 | L0Learn | GIC path | 1.060 | 40.0 | 0.3 | 0.996 | 0.996 | 0.78 |
 | LASSO | GIC path | 3.781 | 0.0 | 0.0 | 0.000 | 0.000 | 0.97 |
@@ -107,14 +111,14 @@ and lower test RMSE.
 <!-- END difficulty-gaussian -->
 
 **Logistic regression: 1,000 observations and 20 true effects.** L0glm fits in
-**0.44 s** with no false calls in these replications. CV LASSO takes 10.11 s
+**0.75 s** with no false calls in these replications. CV LASSO takes 10.11 s
 and retains an average of 217.3 false positives. ABESS and L0Learn recover
 slightly more true effects, with longer fitting times.
 
 <!-- BEGIN difficulty-binomial -->
 | Method | Selection | Test AUC | TP | FP | F1 | MCC | Seconds |
 |:--|:--|--:|--:|--:|--:|--:|--:|
-| L0glm | GIC preset | 0.862 | 14.7 | 0.0 | 0.838 | 0.852 | 0.44 |
+| L0glm | GIC preset | 0.862 | 14.7 | 0.0 | 0.838 | 0.852 | 0.75 |
 | ABESS | GIC path | 0.871 | 16.3 | 0.3 | 0.886 | 0.893 | 8.64 |
 | L0Learn | GIC path | 0.871 | 16.3 | 0.3 | 0.886 | 0.893 | 11.85 |
 | LASSO | GIC path | 0.605 | 3.7 | 0.3 | 0.229 | 0.237 | 1.79 |
@@ -127,19 +131,92 @@ slightly more true effects, with longer fitting times.
 | Relaxed LASSO | 5-fold CV | 0.846 | 14.3 | 1.0 | 0.812 | 0.821 | 49.45 |
 <!-- END difficulty-binomial -->
 
+## When a single swap cannot improve the fit {#two-predictor-swaps}
+
+In each of 100 small Gaussian regressions, four columns partition 12 rows
+into disjoint triples. Eight random triples supply competing predictors.
+After duplicate columns are removed, the task is to fit a vector of ones
+without an intercept, at unit dispersion and `lambda = 1`.
+
+Dropping the common Gaussian constant gives
+\(Q(\beta)=\lVert y-X\beta\rVert_2^2+\lVert\beta\rVert_0\).
+With \(s<4\) predictors, at least \(12-3s\) rows remain uncovered, so
+\(Q\geq 12-2s>4\). With four or more predictors the penalty alone is at
+least four. Giving the four disjoint columns coefficient one attains
+**the global minimum of 4**.
+
+With the extra pair search disabled, 96 fits attained that minimum. On the
+remaining four (seeds 17, 43, 62 and 66), the best single swap left the
+objective at 5.5. **One simultaneous exchange reduced it to 4 in each
+case.** Independent least-squares fits on all 4,096 subsets verified each
+result. The default fit thus reached the optimum in **100 of 100 cases**.
+
+All 100 fits reached the same minimum under both R versions. Enumerating
+the four-column combinations identified 93 designs with a unique minimiser
+and seven with two equally good solutions. Both versions recovered the
+planted columns in all 93 unique cases. Including ties,
+[R 4.5.0](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/plots/website/pair-cover-R4.5.0.csv)
+selected the planted columns 97 times and
+[R 4.6.2](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/plots/website/pair-cover-R4.6.2.csv)
+did so 96 times. Only seed 47 differed between versions.
+
+```{r exact-cover, eval=FALSE}
+set.seed(17)
+X <- unique(cbind(diag(4)[rep(1:4, each=3), ],
+                  replicate(8, as.numeric(1:12 %in% sample.int(12, 3)))), MARGIN=2)
+fit <- l0glmFit(X, rep(1, 12), family=gaussian(), intercept=FALSE,
+                dispersion=1, normalize=FALSE, lambda=1)
+fit$local.search$history
+fit$local.search$pair.trials[[1]]
+```
+
+The [search](algorithm.html#simultaneous-two-predictor-exchanges) scores all
+removable pairs against pairs of up to 32 eligible replacements. For seed 17,
+it compares \(\binom{4}{2}\binom{8}{2}=168\) exchanges and refits the best
+proposal, replacing columns 6 and 12 with 3 and 4. In a larger problem the
+shortlist can omit an improving pair. The result above applies to these
+100 designs.
+
+### How much time does the extra search take?
+
+Timings use R 4.5.0. Both settings include the initial fit, screening when applicable, ordinary
+local search and any refits. The control sets only
+`control.local = list(pair.width = 0L)`. The first two time columns sum
+elapsed seconds over paired runs. The last column gives the median time per
+fit spent ranking pairs, excluding refits.
+
+<!-- BEGIN pair-comparison -->
+| Benchmark | Fit pairs | Without pair search (s) | Default (s) | Pair ranking (ms) |
+|:--|--:|--:|--:|--:|
+| Exact covers | 100 | 5.81 | 6.02 | 0.41 |
+| Gaussian and logistic, 10 effects | 40 | 21.65 | 21.49 | 0.88 |
+| Gaussian and logistic, 20 or 40 effects | 12 | 5.40 | 5.39 | 1.60 |
+| One million predictors, in memory | 3 | 8.19 | 8.10 | 3.73 |
+| One million predictors, file-backed | 3 | 8.71 | 8.63 | 4.93 |
+<!-- END pair-comparison -->
+
+The 52 regression pairs use 40 Gaussian and logistic problems with 1,000
+predictors and 12 further problems with 1,000 or 20,000 correlated predictors.
+The two settings returned **identical coefficients, GIC, TP and FP counts**
+and identical test-set scores on all 52 designs. Across all 52 fits, ranking
+pairs took 0.062 seconds in total. In the million-predictor example both
+settings recovered 46 effects with zero false positives in every run.
+We alternated the order of the two fits. Run-to-run variation in total
+elapsed time exceeded the cost of ranking pairs on these regressions.
+
 ## Single sample deconvolution
 
 A blurred Poisson spike train has **10,000 observations, 10,000 candidate peak
 positions and 1,000 true peaks**.
 
 <!-- BEGIN readme-single-highlight -->
-L0glm achieves **F1 0.845 in 0.14 s** with its GIC preset, compared with **F1 0.534 in 6.70 s** for fully relaxed LASSO tuned by five-fold CV.
+L0glm achieves **F1 0.845 in 0.15 s** with its GIC preset, compared with **F1 0.534 in 6.70 s** for fully relaxed LASSO tuned by five-fold CV.
 <!-- END readme-single-highlight -->
 
 <!-- BEGIN single-metrics -->
 | Method | Selection | Seconds | GIC | TP | FP | FN | TN | F1 | MCC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| L0glm | GIC preset | 0.14 | 102765 | 845 | 154 | 155 | 8846 | 0.845 | 0.828 |
+| L0glm | GIC preset | 0.15 | 102765 | 845 | 154 | 155 | 8846 | 0.845 | 0.828 |
 | LASSO | GIC path | 0.40 | 145904 | 950 | 2096 | 50 | 6904 | 0.470 | 0.467 |
 | Relaxed LASSO | GIC path | 0.64 | 122083 | 905 | 999 | 95 | 8001 | 0.623 | 0.607 |
 | LASSO | 5-fold CV | 4.83 | 146234 | 951 | 2146 | 49 | 6854 | 0.464 | 0.462 |
@@ -159,13 +236,13 @@ recovers peak times, while coefficients within each row describe the mass
 spectrum.
 
 <!-- BEGIN multi-speed -->
-L0glm recovers **944 of 1,000 true peaks with 11 false positives** in **11.06 seconds**. In this benchmark it is **22.1× faster than GIC-tuned group LASSO** and **289× faster than relaxed group LASSO tuned by five-fold CV**.
+L0glm recovers **944 of 1,000 true peaks with 11 false positives** in **13.01 seconds**. In this benchmark it is **18.8× faster than GIC-tuned group LASSO** and **246× faster than relaxed group LASSO tuned by five-fold CV**.
 <!-- END multi-speed -->
 
 <!-- BEGIN multi-metrics -->
 | Method | Selection | Seconds | GIC | TP | FP | FN | TN | F1 | MCC | Within-row F1 | Within-row MCC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| L0glm | GIC preset | 11.06 | 5606331 | 944 | 11 | 56 | 8989 | 0.966 | 0.962 | 0.912 | 0.869 |
+| L0glm | GIC preset | 13.01 | 5606331 | 944 | 11 | 56 | 8989 | 0.966 | 0.962 | 0.912 | 0.869 |
 | Group LASSO | GIC path | 244.87 | 7413616 | 980 | 860 | 20 | 8140 | 0.690 | 0.685 | 0.842 | 0.768 |
 | Relaxed group LASSO | GIC path | 906.34 | 6138687 | 909 | 309 | 91 | 8691 | 0.820 | 0.802 | 0.853 | 0.782 |
 | Group LASSO | 5-fold CV | 813.42 | 9639345 | 998 | 4242 | 2 | 4758 | 0.320 | 0.316 | 0.886 | 0.830 |
@@ -181,7 +258,8 @@ coefficient plots and complete code.
 
 ## Reproduce and extend
 
-* [Million-predictor example and plots](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_website_examples.R)
+* [Paired two-predictor benchmarks](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_pair_search.R) and [full enumeration on the four stalled fits](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/plots/website/pair-cover-enumeration.csv).
+* [Million-predictor simulation and fits](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_website_examples.R)
   and [LASSO comparison workflows](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_million_lasso.R).
 * [Higher-dimensional Abess benchmark problems](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_support_difficulty.R)
   and [complete results and fitting notes](https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/plots/website/support-difficulty-runs.csv).
@@ -197,7 +275,7 @@ Benchmarks were run on an **HP ZBook Fury 17.3-inch G8 Mobile Workstation**
 with an **Intel Core i9-11950H at 2.60 GHz**, **8 physical and 16 logical cores**,
 using Windows, R 4.5.0 and OpenBLAS. BLAS uses one thread. The million-predictor
 example uses eight screening threads, with CV folds evaluated serially.
-The Abess benchmark problems use one thread throughout. Multichannel
+The Abess benchmark fits use one thread throughout. Multichannel
 deconvolution uses four fitting threads and deconvolution CV uses four parallel
 workers; single channel fitting uses one thread.
 

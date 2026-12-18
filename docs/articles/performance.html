@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9008</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,13 +101,16 @@ known simulated truth used to assess both speed and recovery.</p>
 <!-- BEGIN million-intro -->
 <p>This Gaussian simulation has <strong>one million predictors</strong>,
 1,000 observations and 60 nonzero effects. One default L0glm call takes
-<strong>2.69 seconds</strong> and recovers <strong>46 true effects with
+<strong>2.65 seconds</strong> and recovers <strong>46 true effects with
 no false positives</strong>. <!-- END million-intro --></p>
-<p>L0glm uses its default GIC preset with ISIS screening and
-criterion-checked support refinement. LASSO and fully relaxed LASSO
-search paths of up to 40 lambda values, selected by BIC or five-fold CV.
-BIC is included because GIC can select an empty LASSO model at this
-dimension; all methods are also evaluated using the common GIC.</p>
+<p>The timed L0glm fit uses the GIC preset, ISIS with eight screening
+threads and local support refinement on the full dense design. The
+paired <a href="#two-predictor-swaps">timing comparison</a> also
+includes the same design stored in a file-backed matrix.</p>
+<p>LASSO and fully relaxed LASSO search paths of up to 40 lambda values,
+selected by BIC or five-fold CV. BIC is included because GIC can select
+an empty LASSO model at this dimension; all methods are also evaluated
+using the common GIC.</p>
 <!-- BEGIN million-comparison -->
 <table class="table">
 <colgroup>
@@ -138,7 +141,7 @@ dimension; all methods are also evaluated using the common GIC.</p>
 <tr class="odd">
 <td><strong>L0glm + ISIS</strong></td>
 <td><strong>GIC preset</strong></td>
-<td align="right"><strong>2.69</strong></td>
+<td align="right"><strong>2.65</strong></td>
 <td align="right"><strong>4195</strong></td>
 <td align="right"><strong>46</strong></td>
 <td align="right"><strong>0</strong></td>
@@ -205,7 +208,7 @@ use five-fold CV. There are 60 true effects.
 </p>
 </div>
 <!-- BEGIN million-speed -->
-<p>L0glm is <strong>77× faster than five-fold-CV LASSO</strong> in this
+<p>L0glm is <strong>78× faster than five-fold-CV LASSO</strong> in this
 comparison, recovering <strong>46 true effects with no false
 positives</strong>. <!-- END million-speed --></p>
 <p>See the <a href="high-dimensional.html">high-dimensional tutorial</a>
@@ -227,8 +230,8 @@ dimensions</strong>. The other methods select from paths of up to 40
 lambda values using the common GIC; ABESS searches support sizes 0–100.
 LASSO and fully relaxed LASSO are also tuned by five-fold CV.</p>
 <p><strong>Gaussian regression: 500 observations and 40 true
-effects.</strong> L0glm matches ABESS’s GIC and support recovery in
-<strong>0.27 s versus 1.80 s</strong>. Compared with CV LASSO, it
+effects.</strong> L0glm matches ABESS’s support recovery and test RMSE
+in <strong>0.28 s versus 1.80 s</strong>. Compared with CV LASSO, it
 recovers all 40 effects with an average of just 0.7 false positives and
 lower test RMSE.</p>
 <!-- BEGIN difficulty-gaussian -->
@@ -262,7 +265,7 @@ lower test RMSE.</p>
 <td align="right">0.7</td>
 <td align="right">0.992</td>
 <td align="right">0.992</td>
-<td align="right">0.27</td>
+<td align="right">0.28</td>
 </tr>
 <tr class="even">
 <td align="left">ABESS</td>
@@ -367,7 +370,7 @@ lower test RMSE.</p>
 </tbody>
 </table>
 <!-- END difficulty-gaussian --><p><strong>Logistic regression: 1,000 observations and 20 true
-effects.</strong> L0glm fits in <strong>0.44 s</strong> with no false
+effects.</strong> L0glm fits in <strong>0.75 s</strong> with no false
 calls in these replications. CV LASSO takes 10.11 s and retains an
 average of 217.3 false positives. ABESS and L0Learn recover slightly
 more true effects, with longer fitting times.</p>
@@ -402,7 +405,7 @@ more true effects, with longer fitting times.</p>
 <td align="right">0.0</td>
 <td align="right">0.838</td>
 <td align="right">0.852</td>
-<td align="right">0.44</td>
+<td align="right">0.75</td>
 </tr>
 <tr class="even">
 <td align="left">ABESS</td>
@@ -509,12 +512,125 @@ more true effects, with longer fitting times.</p>
 <!-- END difficulty-binomial -->
 </div>
 <div class="section level2">
+<h2 id="two-predictor-swaps">When a single swap cannot improve the fit<a class="anchor" aria-label="anchor" href="#two-predictor-swaps"></a>
+</h2>
+<p>In each of 100 small Gaussian regressions, four columns partition 12
+rows into disjoint triples. Eight random triples supply competing
+predictors. After duplicate columns are removed, the task is to fit a
+vector of ones without an intercept, at unit dispersion and
+<code>lambda = 1</code>.</p>
+<p>Dropping the common Gaussian constant gives <span class="math inline">Q(\beta)=\lVert
+y-X\beta\rVert_2^2+\lVert\beta\rVert_0</span>. With <span class="math inline">s&lt;4</span> predictors, at least <span class="math inline">12-3s</span> rows remain uncovered, so <span class="math inline">Q\geq 12-2s&gt;4</span>. With four or more
+predictors the penalty alone is at least four. Giving the four disjoint
+columns coefficient one attains <strong>the global minimum of
+4</strong>.</p>
+<p>With the extra pair search disabled, 96 fits attained that minimum.
+On the remaining four (seeds 17, 43, 62 and 66), the best single swap
+left the objective at 5.5. <strong>One simultaneous exchange reduced it
+to 4 in each case.</strong> Independent least-squares fits on all 4,096
+subsets verified each result. The default fit thus reached the optimum
+in <strong>100 of 100 cases</strong>.</p>
+<p>All 100 fits reached the same minimum under both R versions.
+Enumerating the four-column combinations identified 93 designs with a
+unique minimiser and seven with two equally good solutions. Both
+versions recovered the planted columns in all 93 unique cases. Including
+ties, <a href="https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/plots/website/pair-cover-R4.5.0.csv" class="external-link">R
+4.5.0</a> selected the planted columns 97 times and <a href="https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/plots/website/pair-cover-R4.6.2.csv" class="external-link">R
+4.6.2</a> did so 96 times. Only seed 47 differed between versions.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">17</span><span class="op">)</span></span>
+<span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, each<span class="op">=</span><span class="fl">3</span><span class="op">)</span>, <span class="op">]</span>,</span>
+<span>                  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample.int</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, MARGIN<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/l0glmFit.html">l0glmFit</a></span><span class="op">(</span><span class="va">X</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span>, intercept<span class="op">=</span><span class="cn">FALSE</span>,</span>
+<span>                dispersion<span class="op">=</span><span class="fl">1</span>, normalize<span class="op">=</span><span class="cn">FALSE</span>, lambda<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">local.search</span><span class="op">$</span><span class="va">history</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">local.search</span><span class="op">$</span><span class="va">pair.trials</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<p>The <a href="algorithm.html#simultaneous-two-predictor-exchanges">search</a>
+scores all removable pairs against pairs of up to 32 eligible
+replacements. For seed 17, it compares <span class="math inline">\binom{4}{2}\binom{8}{2}=168</span> exchanges and
+refits the best proposal, replacing columns 6 and 12 with 3 and 4. In a
+larger problem the shortlist can omit an improving pair. The result
+above applies to these 100 designs.</p>
+<div class="section level3">
+<h3 id="how-much-time-does-the-extra-search-take">How much time does the extra search take?<a class="anchor" aria-label="anchor" href="#how-much-time-does-the-extra-search-take"></a>
+</h3>
+<p>Timings use R 4.5.0. Both settings include the initial fit, screening
+when applicable, ordinary local search and any refits. The control sets
+only <code>control.local = list(pair.width = 0L)</code>. The first two
+time columns sum elapsed seconds over paired runs. The last column gives
+the median time per fit spent ranking pairs, excluding refits.</p>
+<!-- BEGIN pair-comparison -->
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Benchmark</th>
+<th align="right">Fit pairs</th>
+<th align="right">Without pair search (s)</th>
+<th align="right">Default (s)</th>
+<th align="right">Pair ranking (ms)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Exact covers</td>
+<td align="right">100</td>
+<td align="right">5.81</td>
+<td align="right">6.02</td>
+<td align="right">0.41</td>
+</tr>
+<tr class="even">
+<td align="left">Gaussian and logistic, 10 effects</td>
+<td align="right">40</td>
+<td align="right">21.65</td>
+<td align="right">21.49</td>
+<td align="right">0.88</td>
+</tr>
+<tr class="odd">
+<td align="left">Gaussian and logistic, 20 or 40 effects</td>
+<td align="right">12</td>
+<td align="right">5.40</td>
+<td align="right">5.39</td>
+<td align="right">1.60</td>
+</tr>
+<tr class="even">
+<td align="left">One million predictors, in memory</td>
+<td align="right">3</td>
+<td align="right">8.19</td>
+<td align="right">8.10</td>
+<td align="right">3.73</td>
+</tr>
+<tr class="odd">
+<td align="left">One million predictors, file-backed</td>
+<td align="right">3</td>
+<td align="right">8.71</td>
+<td align="right">8.63</td>
+<td align="right">4.93</td>
+</tr>
+</tbody>
+</table>
+<!-- END pair-comparison --><p>The 52 regression pairs use 40 Gaussian and logistic problems with
+1,000 predictors and 12 further problems with 1,000 or 20,000 correlated
+predictors. The two settings returned <strong>identical coefficients,
+GIC, TP and FP counts</strong> and identical test-set scores on all 52
+designs. Across all 52 fits, ranking pairs took 0.062 seconds in total.
+In the million-predictor example both settings recovered 46 effects with
+zero false positives in every run. We alternated the order of the two
+fits. Run-to-run variation in total elapsed time exceeded the cost of
+ranking pairs on these regressions.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="single-sample-deconvolution">Single sample deconvolution<a class="anchor" aria-label="anchor" href="#single-sample-deconvolution"></a>
 </h2>
 <p>A blurred Poisson spike train has <strong>10,000 observations, 10,000
 candidate peak positions and 1,000 true peaks</strong>.</p>
 <!-- BEGIN readme-single-highlight -->
-<p>L0glm achieves <strong>F1 0.845 in 0.14 s</strong> with its GIC
+<p>L0glm achieves <strong>F1 0.845 in 0.15 s</strong> with its GIC
 preset, compared with <strong>F1 0.534 in 6.70 s</strong> for fully
 relaxed LASSO tuned by five-fold CV.
 <!-- END readme-single-highlight --></p>
@@ -548,7 +664,7 @@ relaxed LASSO tuned by five-fold CV.
 <tr class="odd">
 <td>L0glm</td>
 <td>GIC preset</td>
-<td align="right">0.14</td>
+<td align="right">0.15</td>
 <td align="right">102765</td>
 <td align="right">845</td>
 <td align="right">154</td>
@@ -622,9 +738,9 @@ channels</strong>. Joint row selection recovers peak times, while
 coefficients within each row describe the mass spectrum.</p>
 <!-- BEGIN multi-speed -->
 <p>L0glm recovers <strong>944 of 1,000 true peaks with 11 false
-positives</strong> in <strong>11.06 seconds</strong>. In this benchmark
-it is <strong>22.1× faster than GIC-tuned group LASSO</strong> and
-<strong>289× faster than relaxed group LASSO tuned by five-fold
+positives</strong> in <strong>13.01 seconds</strong>. In this benchmark
+it is <strong>18.8× faster than GIC-tuned group LASSO</strong> and
+<strong>246× faster than relaxed group LASSO tuned by five-fold
 CV</strong>. <!-- END multi-speed --></p>
 <!-- BEGIN multi-metrics -->
 <table style="width:100%;" class="table">
@@ -660,7 +776,7 @@ CV</strong>. <!-- END multi-speed --></p>
 <tr class="odd">
 <td>L0glm</td>
 <td>GIC preset</td>
-<td align="right">11.06</td>
+<td align="right">13.01</td>
 <td align="right">5606331</td>
 <td align="right">944</td>
 <td align="right">11</td>
@@ -742,8 +858,12 @@ tutorial</a> for heatmaps, coefficient plots and complete code.</p>
 </h2>
 <ul>
 <li>
+<a href="https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_pair_search.R" class="external-link">Paired
+two-predictor benchmarks</a> and <a href="https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/plots/website/pair-cover-enumeration.csv" class="external-link">full
+enumeration on the four stalled fits</a>.</li>
+<li>
 <a href="https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_website_examples.R" class="external-link">Million-predictor
-example and plots</a> and <a href="https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_million_lasso.R" class="external-link">LASSO
+simulation and fits</a> and <a href="https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_million_lasso.R" class="external-link">LASSO
 comparison workflows</a>.</li>
 <li>
 <a href="https://github.com/tomwenseleers/L0glm/blob/master/benchmarks/benchmark_support_difficulty.R" class="external-link">Higher-dimensional
@@ -771,10 +891,10 @@ Workstation</strong> with an <strong>Intel Core i9-11950H at 2.60
 GHz</strong>, <strong>8 physical and 16 logical cores</strong>, using
 Windows, R 4.5.0 and OpenBLAS. BLAS uses one thread. The
 million-predictor example uses eight screening threads, with CV folds
-evaluated serially. The Abess benchmark problems use one thread
-throughout. Multichannel deconvolution uses four fitting threads and
-deconvolution CV uses four parallel workers; single channel fitting uses
-one thread.</p>
+evaluated serially. The Abess benchmark fits use one thread throughout.
+Multichannel deconvolution uses four fitting threads and deconvolution
+CV uses four parallel workers; single channel fitting uses one
+thread.</p>
 <p>Timings include fitting and selection, and exclude simulation and
 final metric reporting. Million-predictor LASSO workflows use fresh R
 sessions to bound memory, with input loading and session startup

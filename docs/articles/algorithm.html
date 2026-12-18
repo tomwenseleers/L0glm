@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9008</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -740,12 +740,13 @@ is evaluated after refitting each trial.</p>
 <h3 id="refit-candidate-supports-and-accept-the-best-move">Refit candidate supports and accept the best move<a class="anchor" aria-label="anchor" href="#refit-candidate-supports-and-accept-the-best-move"></a>
 </h3>
 <p>With the default controls, a round tests the two highest-ranked
-additions, the two lowest-ranked removals, one-for-one swaps and a
-two-term exchange. Following a tentative removal, a fresh conditional
-score scan proposes replacements that may have been masked by that term.
-Multichannel fits also test promising individual coefficient additions
-and small-entry deletions. Multinomial trials preserve CLR zero sums and
-require at least two eligible entries in a nonzero row.</p>
+additions, the two lowest-ranked removals, one-for-one swaps and a joint
+exchange based on the two leading candidates on either side. Following a
+tentative removal, a fresh conditional score scan proposes replacements
+that may have been masked by that term. Multichannel fits also test
+promising individual coefficient additions and small-entry deletions.
+Multinomial trials preserve CLR zero sums and require at least two
+eligible entries in a nonzero row.</p>
 <p>Every trial is refitted on its proposed support without the
 adaptive-ridge penalty, retaining its observation weights, offsets,
 mandatory terms and coefficient constraints. The current coefficients
@@ -768,6 +769,58 @@ a full-support polishing refit.</p>
 Q_{\mathrm{trial}}&lt;Q_t-\epsilon\max\{1,|Q_t|\},\qquad
 \epsilon=10^{-8}\ \text{by default}.
 </span></p>
+</div>
+<div class="section level3">
+<h3 id="simultaneous-two-predictor-exchanges">Simultaneous two-predictor exchanges<a class="anchor" aria-label="anchor" href="#simultaneous-two-predictor-exchanges"></a>
+</h3>
+<p>Two correlated predictors can partly compensate for two missing
+effects. Replacing either on its own may then give no improvement. If
+the usual moves stall, the default search scores pairs jointly. It
+considers every pair of removable active predictors and every pair of up
+to 32 eligible replacements, retaining the highest efficient scores if
+the pool is larger.</p>
+<p>For a single response, let <span class="math inline">A</span> and
+<span class="math inline">Z</span> denote the active and candidate
+design columns, <span class="math inline">W</span> the diagonal working
+weights and <span class="math inline">s</span> the score with respect to
+the linear predictor. On the working scale define</p>
+<p><span class="math display">
+\begin{aligned}
+H &amp;=(A^\top W A)^{-1}, &amp; C &amp;= H A^\top W Z,\\
+U &amp;= Z^\top W Z-C^\top A^\top W Z, &amp; b &amp;= \beta_A+H A^\top
+s,\\
+v &amp;= Z^\top s-C^\top A^\top s .
+\end{aligned}
+</span></p>
+<p>For the two outgoing indices <span class="math inline">D</span> and
+two incoming indices <span class="math inline">J</span>, put <span class="math inline">K=(H_{DD})^{-1}</span> and <span class="math inline">M=C_{DJ}</span>. Imposing zero coefficients on <span class="math inline">D</span> costs <span class="math inline">b_D^\top K
+b_D</span> in the working sum of squares. Profiling out the retained
+terms gives the conditional score <span class="math inline">g=v_J+M^\top
+K b_D</span> and information <span class="math inline">F=U_{JJ}+M^\top K
+M</span> for the replacements. The net reduction is</p>
+<p><span class="math display">
+\Delta(D,J)=g^\top F^{-1}g-b_D^\top K b_D .
+</span></p>
+<p>Both inverses inside the search are two by two. With <span class="math inline">a</span> removable terms and <span class="math inline">q</span> shortlisted candidates, the native loop
+scores up to <span class="math inline">\binom{a}{2}\binom{q}{2}</span>
+exchanges from a single set of cross-products. It skips numerically
+singular systems. For unconstrained Gaussian regression with an identity
+link, this ranks equal-size, full-rank supports by the weighted residual
+sum of squares after refitting. In other GLMs the quadratic score is
+approximate. Coefficient bounds can also change the ranking. Only the
+best positive proposal is refitted, with all original constraints. The
+fitted objective decides whether to accept it.</p>
+<p>An accepted exchange starts another ordinary round if budget remains.
+This step applies to single-response GLMs and negative binomial models
+with at most <code>size.max</code> active coordinates. It skips
+predictor groups, validation targets, Cox and multichannel fits. Set
+<code>control.local = list(pair.width = 0L)</code> to switch off just
+this step. See the <a href="performance.html#two-predictor-swaps">exact-cover
+benchmark</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="acceptance-and-stopping">Acceptance and stopping<a class="anchor" aria-label="anchor" href="#acceptance-and-stopping"></a>
+</h3>
 <p>The initial restricted refit and final polishing refit use the same
 acceptance rule. Consequently the returned objective cannot exceed that
 of the initial adaptive-ridge model under the recorded scoring
@@ -1988,6 +2041,9 @@ noise parameters, sparse rows with zero block design may be omitted from
 the coefficient solve; Cox risk sets remain complete. Independent
 channels with unchanged support reuse their coefficient fits. Repeated
 masks share cached candidate results.</li>
+<li>If the usual moves stall, score simultaneous two-predictor exchanges
+in eligible single-response models. Refit the highest-scoring pair if
+its working gain is positive and the budget permits.</li>
 <li>Accept the best tested candidate only when <span class="math display">
 Q_{\rm trial}&lt;Q_t-\epsilon\max\{1,|Q_t|\}.
 </span> Stop when no tested move improves the target, or the
@@ -2087,8 +2143,10 @@ followed directly in the source:</p>
 </td>
 </tr>
 <tr class="odd">
-<td align="left">Optional support refinement</td>
+<td align="left">Local support refinement</td>
 <td align="left">
+<a href="https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_pairs.R" class="external-link">local_search_pairs.R</a>,
+<a href="https://github.com/tomwenseleers/L0glm/blob/master/L0glm/src/local_pairs.cpp" class="external-link">local_pairs.cpp</a>,
 <a href="https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search.R" class="external-link">local_search.R</a>,
 <a href="https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_context.R" class="external-link">local_search_context.R</a>,
 <a href="https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_refit.R" class="external-link">local_search_refit.R</a>,

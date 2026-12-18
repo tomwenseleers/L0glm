@@ -37,9 +37,9 @@ library(L0glm)
 
 In later sessions, just run `library(L0glm)`.
 
-If you already have the dependencies, you can also download L0glm 0.2.0.9008 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download L0glm 0.2.0.9009 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9008.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9008.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9009.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9009.zip)
 
 ### Building from source
 
@@ -93,10 +93,16 @@ l0glmMetrics(fit, beta_true=beta)[
 <!-- BEGIN million-metrics -->
 | Seconds | GIC | TP | FP | FN | TN | F1 | MCC |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2.69 | 4195 | 46 | 0 | 14 | 999940 | 0.868 | 0.876 |
+| 2.65 | 4195 | 46 | 0 | 14 | 999940 | 0.868 | 0.876 |
 <!-- END million-metrics -->
 
 <img src="../million-coefficients.png" alt="True versus estimated coefficients for the one-million-predictor default L0glm fit." width="100%">
+
+For small active sets, the default local search can replace two selected
+predictors together when simpler moves stall. Inspect `fit$local.search$history`
+for accepted moves and `fit$local.search$pair.trials` for the best scored
+pairs. The [benchmark](performance.html#two-predictor-swaps) gives an example
+where replacing either predictor alone fails.
 
 The true coefficients are used to evaluate recovery. Fitting uses only `X` and
 `y`. Returned coefficients retain all one million rows in a sparse matrix.

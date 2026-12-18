@@ -18,13 +18,16 @@ website_plot_examples <- function(cases=c("million", "single", "multi", "selecti
       s <- readRDS(file.path(cache,"million-summary.rds"))
       z <- structure(list(fits=list(L0glm=structure(list(coefficients=s$coefficients),
         class="L0glm_fit")),beta_true=s$beta_true,
-        timings=data.frame(seconds=s$metrics$seconds),data=list(intercept=FALSE)),class="sparseglm")
+        timings=data.frame(seconds=read.csv(file.path(output,"million-metrics.csv"))$seconds),
+        data=list(intercept=FALSE)),class="sparseglm")
       draw("million-coefficients",1400,1000,plot(z))
       path <- readRDS(file.path(cache,"million-path.rds"))
       draw("million-path",1700,1000,L0glm:::L0glm_plot_tuning(path,s$beta_true))
     } else if (case %in% c("single","multi")) {
       z <- readRDS(file.path(cache,paste0(case,"-comparison.rds")))
       scores <- read.csv(file.path(output,paste0(case,"-metrics.csv")))
+      z$timings$seconds <- scores$seconds[match(names(z$fits),scores$method)]
+      stopifnot(all(is.finite(z$timings$seconds)))
       best_other <- which.max(replace(scores$MCC,scores$method=="L0glm",-Inf))
       panel_labels <- labels
       if (case == "multi") panel_labels <- sub("^group", "Group",

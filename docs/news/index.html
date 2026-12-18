@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9008</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,11 @@
       <small>Source: <a href="https://github.com/tomwenseleers/L0glm/blob/master/L0glm/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0.9009" id="l0glm-0209009">L0glm 0.2.0.9009<a class="anchor" aria-label="anchor" href="#l0glm-0209009"></a></h2>
+<ul><li>When ordinary local moves stall, eligible single-response fits now score simultaneous two-predictor exchanges. The best positive proposal must improve the fitted objective after refitting. The default shortlist contains up to 32 incoming predictors. Set <code>control.local = list(pair.width = 0L)</code> to disable this step.</li>
+<li>The sparse workspace estimator uses the package’s existing Eigen header to avoid a spurious GCC diagnostic when permuting a sparse Gram matrix.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0.9008" id="l0glm-0209008">L0glm 0.2.0.9008<a class="anchor" aria-label="anchor" href="#l0glm-0209008"></a></h2>
 <ul><li>With two valid temporal difference orders, <code><a href="../reference/temporalDispersion.html">temporalDispersion()</a></code> now solves the lag-one moment equations directly. This avoids small differences between QR implementations propagating into sparse peak selection. The nonnegative endpoint constraints and the fit to three or more orders are unchanged.</li>

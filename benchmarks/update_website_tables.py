@@ -167,6 +167,24 @@ def abess_table(model):
     return "\n".join(lines)
 
 
+def pair_comparison():
+    lines = ["| Benchmark | Fit pairs | Without pair search (s) | Default (s) | Pair ranking (ms) |",
+             "|:--|--:|--:|--:|--:|"]
+    for title, source in (("Exact covers", "pair-cover-runs.csv"),
+                          ("Gaussian and logistic, 10 effects", "local-search-runs.csv"),
+                          ("Gaussian and logistic, 20 or 40 effects", "pair-support-runs.csv"),
+                          ("One million predictors, in memory", "pair-million-dense-runs.csv"),
+                          ("One million predictors, file-backed", "pair-million-runs.csv")):
+        data = rows(source)
+        control = [row for row in data if row["variant"] == "no_pairs"]
+        default = [row for row in data if row["variant"] == "auto"]
+        assert len(control) == len(default) > 0
+        a, b = [sum(float(r["seconds"]) for r in arm) for arm in (control, default)]
+        ranking = median(1000 * float(r["pair_seconds"]) for r in default)
+        lines.append(f"| {title} | {len(default)} | {a:.2f} | {b:.2f} | {ranking:.2f} |")
+    return "\n".join(lines)
+
+
 def local_search_table():
     data = { (r["model"], r["rho"], r["variant"]): r for r in rows("local-search.csv") }
     lines = ["| Family | Correlation | Local search | GIC | TP | FP | MCC | Seconds |",
@@ -210,7 +228,7 @@ def abess_highlight():
     logistic = data["binomial", "L0glm"]
     false_positives = ("no false positives" if float(logistic["FP"]) == 0
                        else f'{float(logistic["FP"]):.1f} false positives')
-    return (f'With **20,000 predictors**, L0glm matches ABESS\'s Gaussian GIC and support recovery '
+    return (f'With **20,000 predictors**, L0glm matches ABESS\'s Gaussian test RMSE and support recovery '
             f'in **{float(gaussian["seconds"]):.2f} s versus {float(abess["seconds"]):.2f} s**. '
             f'Its logistic fit takes **{float(logistic["seconds"]):.2f} s**, recovering '
             f'**{float(logistic["TP"]):.1f} of {int(logistic["k"])} true effects** with '
@@ -282,6 +300,7 @@ content = {
     "abess-gaussian": abess_table("gaussian"),
     "abess-binomial": abess_table("binomial"),
     "local-search-comparison": local_search_table(),
+    "pair-comparison": pair_comparison(),
     "difficulty-gaussian": difficulty_table("gaussian"),
     "difficulty-binomial": difficulty_table("binomial"),
     "local-coordinate-comparison": local_coordinate_table(),

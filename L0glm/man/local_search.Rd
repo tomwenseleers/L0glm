@@ -50,6 +50,21 @@ coefficient solves when their support changes. Sparse observations outside
 a conditional block can be omitted from its coefficient solve for fixed
 noise parameters; full-data likelihood scoring and Cox risk sets are retained.
 
+If the usual moves stall, single-response GLMs and negative binomial
+fits can replace two selected predictors simultaneously. For every pair
+of removable predictors, the search scores every pair on a shortlist of
+eligible replacements. It uses the current weighted quadratic approximation
+with the retained terms profiled out. For unrestricted Gaussian least
+squares this ranks full-rank exchanges by refitted residual sum of squares.
+The best positive proposal goes through the same constrained refit and
+objective check as any other move. An accepted exchange restarts the
+ordinary search within the remaining budget.
+
+This additional step requires at most \code{size.max} active coordinates,
+including mandatory terms, even with \code{local.search=TRUE}. It skips
+singular active information, unsupported workspace sizes, validation
+targets, predictor groups, multichannel models, multinomial and Cox fits.
+
 A fixed screening pool is fitted in reduced predictor coordinates. This
 avoids allocating original-design coefficient arrays for every candidate.
 All criteria retain the original predictor count, and final coefficients,
@@ -75,7 +90,12 @@ default 50. This limits automatic refinement independently of IC counts.}
 \item{\code{maxit}, \code{max.evals}}{At most 12 search rounds and 160 candidate solves
 by default. The final full-support polish may add one solve.}
 \item{\code{top}, \code{drop}, \code{max.swap}}{Two shortlisted additions, removals and
-simultaneous exchange terms by default.}
+simultaneous exchange terms by default. \code{max.swap=1L} limits exchanges
+to one predictor.}
+\item{\code{pair.width}}{Maximum number of incoming predictors in the additional
+two-for-two search. The default is 32. Larger pools use the leading
+efficient scores from the current fit. Use zero to skip this step or an
+integer of at least two to enable it.}
 \item{\code{scope}}{\code{"auto"} reuses the retained SIS/ISIS pool when available;
 otherwise all eligible predictors. \code{"screened"} explicitly requests that
 pool and \code{"all"} permits a full eligible-predictor scan.}
@@ -104,6 +124,11 @@ The returned \code{local.search} component contains initial and final scores,
 accepted history, candidate counts, timings, stopping reason and compact
 \code{initial.fit} coefficients, adaptive penalties and noise parameters. These
 preserve the adaptive-ridge state separately from the refined estimates.
+For a pair search, \code{pair.trials} reports the number of eligible and
+shortlisted replacements, scores computed and singular or nonfinite
+trials skipped, the best working gain and the outgoing and incoming
+coefficient rows. \code{pair.seconds} measures ranking time excluding refits.
+A move labelled \code{swap2:i:j:k:l} replaces rows i and j with rows k and l.
 When reduced coordinates are used, \code{workspace} reports original and working
 coefficient-row counts.
 A bounded search reports its tested neighbourhood and budget; it does not

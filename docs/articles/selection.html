@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">L0glm</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9008</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9009</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -268,25 +268,35 @@ accuracy.</p>
 <div class="section level2">
 <h2 id="optional-local-support-refinement">Optional local support refinement<a class="anchor" aria-label="anchor" href="#optional-local-support-refinement"></a>
 </h2>
-<p>Set <code>local.search=TRUE</code> to test additions, deletions and
-small predictor exchanges after fitting. Screening, compulsory-term
-updates and original-channel preclustering refits finish first. Every
-accepted move lowers the fitted penalty’s parameter-count criterion; a
-supplied independent <code>validation</code> set instead selects by
-held-out deviance. The original starting exclusions and coefficient
-constraints remain in force.</p>
+<p>The default <code>local.search="auto"</code> tests additions,
+deletions and small predictor exchanges in models with up to 50 active
+coefficient dimensions. Screening, compulsory-term updates and
+original-channel preclustering refits finish first. Every accepted move
+lowers the fitted penalty’s parameter-count criterion; a supplied
+independent <code>validation</code> set instead selects by held-out
+deviance. The original starting exclusions and coefficient constraints
+remain in force.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/l0glmFit.html">l0glmFit</a></span><span class="op">(</span><span class="va">X</span>, <span class="va">y</span>, lambda<span class="op">=</span><span class="st">"gic"</span>, local.search<span class="op">=</span><span class="st">"auto"</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">local.search</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"applied"</span>, <span class="st">"initial.size"</span>, <span class="st">"stopping"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">local.search</span><span class="op">$</span><span class="va">history</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">local.search</span><span class="op">$</span><span class="va">pair.trials</span></span>
 <span><span class="va">gic</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/l0glmTune.html">l0glmTune</a></span><span class="op">(</span><span class="va">X</span>, <span class="va">y</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span>, tune<span class="op">=</span><span class="st">"gic"</span>, nlambda<span class="op">=</span><span class="fl">10L</span>,</span>
 <span>  local.search<span class="op">=</span><span class="st">"auto"</span>, prop_range<span class="op">=</span><span class="fl">.25</span><span class="op">)</span></span></code></pre></div>
-<p><code>"auto"</code> limits refinement to models with at most 50
-coefficient dimensions after the initial fit. For grouped multichannel
-fits, each selected row counts its channel dimensions; multinomial rows
-have one fewer dimension because of their zero-sum constraint. The limit
-is set with <code>control.local$size.max</code>. <code>"auto"</code> is
-the default; <code>FALSE</code> disables refinement. See the <a href="../reference/local_search.html">controls</a> and <a href="performance.html#abess-benchmark-problems">benchmark
+<p>If the usual moves stall, a single-response GLM can still improve by
+replacing two predictors together. All removable pairs compete against
+pairs from up to 32 eligible alternatives. The best positive proposal
+must improve the objective after refitting. In the history,
+<code>swap2:6:12:3:4</code> means coefficient rows 6 and 12 were
+replaced by 3 and 4. Row numbers include the intercept when one was
+added. Set <code>control.local = list(pair.width = 0L)</code> to disable
+this extra step. It skips held-out validation targets, predictor groups,
+Cox and multichannel fits.</p>
+<p>For grouped multichannel fits, each selected row counts its channel
+dimensions; multinomial rows have one fewer dimension because of their
+zero-sum constraint. The limit is set with
+<code>control.local$size.max</code>. <code>"auto"</code> is the default;
+<code>FALSE</code> disables refinement. See the <a href="../reference/local_search.html">controls</a> and <a href="performance.html#abess-benchmark-problems">benchmark
 examples</a>.</p>
 <p>IC paths rank ordinary and special-family models using the same
 counts as <code><a href="../reference/model_criteria.html">GIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code> and the other criterion

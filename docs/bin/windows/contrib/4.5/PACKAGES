@@ -1,5 +1,5 @@
 Package: L0glm
-Version: 0.2.0.9008
+Version: 0.2.0.9009
 Depends: R (>= 3.5.0)
 Imports: Matrix, Rcpp, rlang, digest, abess, dynamicTreeCut,
         fastcluster, L0Learn, glmnet, osqp, qlcMatrix, methods, scales,

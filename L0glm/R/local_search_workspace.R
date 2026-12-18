@@ -52,7 +52,7 @@ L0glm_local_restore <- function(fit, workspace) {
   fit <- if (nrow(search$history)>1L) L0glm_local_remap(fit, rows, d, original) else original
   fit$local.search <- search
   move <- function(value) vapply(strsplit(value, ":", fixed=TRUE), function(parts) {
-    positions <- if (parts[1L] == "swap") 2:3 else
+    positions <- if (parts[1L] == "swap2") 2:5 else if (parts[1L] == "swap") 2:3 else
       if (parts[1L] %in% c("add", "drop", "add_entry", "drop_entry")) 2L else integer()
     parts[positions] <- as.character(rows[as.integer(parts[positions])])
     paste(parts, collapse=":")
@@ -60,6 +60,12 @@ L0glm_local_restore <- function(fit, workspace) {
   for (name in c("history", "proposals")) if (nrow(fit$local.search[[name]]))
     fit$local.search[[name]]$move <- move(fit$local.search[[name]]$move)
   fit$local.search$pool <- rows[fit$local.search$pool]
+  if (length(search$pair.trials))
+    fit$local.search$pair.trials <- lapply(search$pair.trials, function(z) {
+      z$out <- rows[z$out]
+      z$inward <- rows[z$inward]
+      z
+    })
   if (length(fit$local.refit$rows)) fit$local.refit$rows <- rows[fit$local.refit$rows]
   fit$local.search$workspace <- c(original.rows=nrow(coef(original)), working.rows=length(rows))
   if (inherits(fit, "L0glm_extended_fit")) {

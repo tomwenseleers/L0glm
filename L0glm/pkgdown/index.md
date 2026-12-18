@@ -15,10 +15,10 @@
 <div class="l0-stat-grid">
 <a href="articles/high-dimensional.html"><strong>1 million</strong><span>predictors in a high dimensional example</span></a>
 <!-- BEGIN speed-stat -->
-<a href="articles/performance.html#one-million-predictor-example"><strong>77× faster</strong><span>than five-fold-CV LASSO in that example</span></a>
+<a href="articles/performance.html#one-million-predictor-example"><strong>78× faster</strong><span>than five-fold-CV LASSO in that example</span></a>
 <!-- END speed-stat -->
 <!-- BEGIN multi-stat -->
-<a href="articles/performance.html#multichannel-deconvolution"><strong>944 / 1000</strong><span>peaks recovered in simulated GC/MS deconvolution and <b>82× faster</b> than GIC-tuned relaxed group LASSO</span></a>
+<a href="articles/performance.html#multichannel-deconvolution"><strong>944 / 1000</strong><span>peaks recovered in simulated GC/MS deconvolution and <b>70× faster</b> than GIC-tuned relaxed group LASSO</span></a>
 <!-- END multi-stat -->
 </div>
 
@@ -63,9 +63,9 @@ library(L0glm)
 
 In later sessions, just run `library(L0glm)`.
 
-If you already have the dependencies, you can also download L0glm 0.2.0.9008 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download L0glm 0.2.0.9009 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9008.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9008.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9009.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9009.zip)
 
 ### Building from source
 
@@ -79,7 +79,7 @@ remotes::install_github("tomwenseleers/L0glm", subdir = "L0glm")
 ## Fit a sparse model
 
 <!-- BEGIN million-intro -->
-This Gaussian simulation has **one million predictors**, 1,000 observations and 60 nonzero effects. One default L0glm call takes **2.69 seconds** and recovers **46 true effects with no false positives**.
+This Gaussian simulation has **one million predictors**, 1,000 observations and 60 nonzero effects. One default L0glm call takes **2.65 seconds** and recovers **46 true effects with no false positives**.
 <!-- END million-intro -->
 
 ```r
@@ -102,7 +102,7 @@ l0glmMetrics(fit, beta_true=beta)[
 <!-- BEGIN readme-million-comparison -->
 | Method | Selection | Seconds | GIC | TP | FP | F1 | MCC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **L0glm + ISIS** | **GIC preset** | **2.69** | **4195** | **46** | **0** | **0.868** | **0.876** |
+| **L0glm + ISIS** | **GIC preset** | **2.65** | **4195** | **46** | **0** | **0.868** | **0.876** |
 | LASSO | 5-fold CV | 205.98 | 14106 | 42 | 373 | 0.177 | 0.266 |
 | Relaxed LASSO | 5-fold CV | 188.73 | 4475 | 31 | 1 | 0.674 | 0.707 |
 <!-- END readme-million-comparison -->
@@ -119,6 +119,15 @@ The dense design occupies about 8 GB. See the
 [file-backed example](articles/file-backed.html) for designs larger than RAM.
 The [getting-started guide](articles/L0glm.html) explains prediction and tuning.
 
+## Why swap two predictors at once?
+
+A model can get stuck when replacing either of two predictors alone leaves
+the fit unchanged. L0glm then scores simultaneous exchanges and refits the
+best positive proposal. The exchange is accepted only if it improves the
+fitted objective. In a [benchmark with a known global minimum](articles/performance.html#two-predictor-swaps),
+this recovered the optimum in **100 out of 100 problems**. Four required a
+joint exchange.
+
 ## Application: sparse deconvolution
 
 In **GC/MS analysis**, overlapping chromatographic peaks have distinct mass
@@ -131,7 +140,7 @@ copies of the peak-shape function (the point spread function), L0glm recovers
 the underlying peaks and their mass spectra.
 
 <!-- BEGIN multi-speed -->
-L0glm recovers **944 of 1,000 true peaks with 11 false positives** in **11.06 seconds**. In this benchmark it is **22.1× faster than GIC-tuned group LASSO** and **289× faster than relaxed group LASSO tuned by five-fold CV**.
+L0glm recovers **944 of 1,000 true peaks with 11 false positives** in **13.01 seconds**. In this benchmark it is **18.8× faster than GIC-tuned group LASSO** and **246× faster than relaxed group LASSO tuned by five-fold CV**.
 <!-- END multi-speed -->
 <!-- BEGIN multi-spectral -->
 Among correctly located peaks, the recovered mass spectra have a within-row F1 of **0.912** and MCC of **0.869**.
@@ -150,7 +159,7 @@ fit_multi <- l0glmFit(multi$X, multi$y, family=poisson("identity"),
 <!-- BEGIN multi-home -->
 | Method | Selection | Seconds | GIC | TP | FP | F1 | MCC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| L0glm | GIC preset | 11.06 | 5606331 | 944 | 11 | 0.966 | 0.962 |
+| L0glm | GIC preset | 13.01 | 5606331 | 944 | 11 | 0.966 | 0.962 |
 | Group LASSO | GIC path | 244.87 | 7413616 | 980 | 860 | 0.690 | 0.685 |
 | Relaxed group LASSO | GIC path | 906.34 | 6138687 | 909 | 309 | 0.820 | 0.802 |
 | Group LASSO | 5-fold CV | 813.42 | 9639345 | 998 | 4242 | 0.320 | 0.316 |
@@ -217,7 +226,7 @@ appreciate a citation to the package:
 
 Wenseleers T, Lanzas L, Vanderaa C (2026).
 *L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models*.
-R package version 0.2.0.9008,
+R package version 0.2.0.9009,
 <https://tomwenseleers.github.io/L0glm/>.
 
 The [Authors and Citation page](authors.html#citation) also provides the

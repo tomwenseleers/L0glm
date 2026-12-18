@@ -3,7 +3,7 @@
 benchmark_support_difficulty <- function(output="benchmarks/plots/website",
     repetitions=3L, predictors=c(1000L,20000L),
     methods=c("abess","L0Learn","lasso","relaxed_lasso","adaptive_lasso",
-              "adaptive_relaxed_lasso","MCP","SCAD")) {
+              "adaptive_relaxed_lasso","MCP","SCAD"), compare.pairs=FALSE) {
   dir.create(output,recursive=TRUE,showWarnings=FALSE)
   rng <- RNGkind();on.exit(do.call(RNGkind,as.list(rng)),add=TRUE)
   RNGkind("Mersenne-Twister","Inversion","Rejection")
@@ -48,9 +48,21 @@ benchmark_support_difficulty <- function(output="benchmarks/plots/website",
           MCC=if(denom)(as.double(tp)*tn-fp*fn)/denom else 0,
           prediction=if(model=="gaussian")sqrt(mean((mu-y.test)^2))else auc(y.test,mu))
       }
-      elapsed <- system.time(fit <- L0glm::l0glmFit(X,y,family=family,intercept=TRUE,
-        lambda="gic",screen.nthreads=1L,ncores=1L))[["elapsed"]]
-      records[[length(records)+1L]] <- collect(fit,"L0glm","gic",elapsed)
+      variants <- if(compare.pairs) c("no_pairs","auto") else "auto"
+      if(seed%%2L==0L) variants <- rev(variants)
+      for(variant in variants) {
+        ctl <- if(variant=="auto") list() else list(pair.width=0L)
+        gc()
+        started <- Sys.time()
+        fit <- L0glm::l0glmFit(X,y,family=family,intercept=TRUE,lambda="gic",
+          screen.nthreads=1L,ncores=1L,control.local=ctl)
+        elapsed <- as.numeric(difftime(Sys.time(),started,units="secs"))
+        row <- collect(fit,"L0glm","gic",elapsed)
+        if(compare.pairs) row <- data.frame(row,variant,pair_seconds=sum(fit$local.search$pair.seconds),
+          coefficients=digest::digest(coef(fit),algo="xxhash64"))
+        records[[length(records)+1L]] <- row
+      }
+      if(compare.pairs) next
       for(tuning in c("gic","cv")) {
         selected <- if(tuning=="gic")methods else c("lasso","relaxed_lasso")
         fits <- L0glm::sparseGLM(X,y,family=family,method=selected,tune=tuning,
@@ -68,6 +80,10 @@ benchmark_support_difficulty <- function(output="benchmarks/plots/website",
     }
   }
   runs <- do.call(rbind,records)
+  if(compare.pairs) {
+    write.csv(runs,file.path(output,"pair-support-runs.csv"),row.names=FALSE)
+    return(invisible(runs))
+  }
   ok <- runs[runs$status=="ok",]
   summary <- merge(aggregate(cbind(GIC,TP,FP,F1,MCC,prediction)~model+n+p+k+method+tune,ok,mean),
     aggregate(seconds~model+n+p+k+method+tune,ok,median),by=c("model","n","p","k","method","tune"))

@@ -121,8 +121,9 @@ Keep a separate test set for an independent assessment of predictive accuracy.
 
 ## Optional local support refinement
 
-Set `local.search=TRUE` to test additions, deletions and small predictor
-exchanges after fitting. Screening, compulsory-term updates and original-channel
+The default `local.search="auto"` tests additions, deletions and small
+predictor exchanges in models with up to 50 active coefficient dimensions.
+Screening, compulsory-term updates and original-channel
 preclustering refits finish first. Every accepted move lowers the fitted
 penalty's parameter-count criterion; a supplied independent `validation` set
 instead selects by held-out deviance. The original starting exclusions and
@@ -132,12 +133,21 @@ coefficient constraints remain in force.
 fit <- l0glmFit(X, y, lambda="gic", local.search="auto")
 fit$local.search[c("applied", "initial.size", "stopping")]
 fit$local.search$history
+fit$local.search$pair.trials
 gic <- l0glmTune(X, y, family=gaussian(), tune="gic", nlambda=10L,
   local.search="auto", prop_range=.25)
 ```
 
-`"auto"` limits refinement to models with at most 50 coefficient dimensions
-after the initial fit. For grouped multichannel fits, each selected row counts
+If the usual moves stall, a single-response GLM can still improve by
+replacing two predictors together. All removable pairs compete against
+pairs from up to 32 eligible alternatives. The best positive proposal must
+improve the objective after refitting. In the history, `swap2:6:12:3:4`
+means coefficient rows 6 and 12 were replaced by 3 and 4. Row numbers
+include the intercept when one was added. Set `control.local = list(pair.width = 0L)`
+to disable this extra step. It skips held-out validation targets, predictor
+groups, Cox and multichannel fits.
+
+For grouped multichannel fits, each selected row counts
 its channel dimensions; multinomial rows have one fewer dimension because of
 their zero-sum constraint. The limit is set with `control.local$size.max`.
 `"auto"` is the default; `FALSE` disables refinement. See the [controls](../reference/local_search.html)

@@ -65,6 +65,10 @@ signal_start_cpp <- function(design, Y, offset, weights, prior, mandatory, nthre
     .Call('_L0glm_signal_start_cpp', PACKAGE = 'L0glm', design, Y, offset, weights, prior, mandatory, nthreads)
 }
 
+local_pair_search_cpp <- function(H, C, U, b, v, eligible) {
+    .Call('_L0glm_local_pair_search_cpp', PACKAGE = 'L0glm', H, C, U, b, v, eligible)
+}
+
 solver_workspace_budget_cpp <- function(requested = -1, nthreads = 1L) {
     .Call('_L0glm_solver_workspace_budget_cpp', PACKAGE = 'L0glm', requested, nthreads)
 }

@@ -2,7 +2,7 @@
 # CV uses glmnet's weighted-Gaussian prediction error, with common random folds.
 website_deconvolution <- function(case=c("single", "multi"), n=10000L, p=n,
   n_nonzero=1000L, seed=2L, ncores=4L, cache="codex_sandbox/website_large_examples",
-  output="benchmarks/plots/website", reuse=FALSE) {
+  output="benchmarks/plots/website", reuse=FALSE, preset.only=FALSE) {
   case <- match.arg(case)
   library(L0glm)
   L0glm::l0glmThreads(blas = 1L, openmp = 1L)
@@ -16,10 +16,10 @@ website_deconvolution <- function(case=c("single", "multi"), n=10000L, p=n,
   message(case, ": ", n, " rows, ", p, " predictors, ", NCOL(sim$y), " channels")
   checkpoint <- function(name, code) {
     path <- file.path(cache, paste0(case, "-", name, ".rds"))
-    if (reuse && file.exists(path)) return(readRDS(path))
+    if (!preset.only && reuse && file.exists(path)) return(readRDS(path))
     message("Fitting ", case, "/", name, " at ", Sys.time())
     value <- force(code)
-    saveRDS(value, path)
+    if (!preset.only) saveRDS(value, path)
     value
   }
   preset <- checkpoint("preset-checked-native-four-core", {
@@ -34,6 +34,28 @@ website_deconvolution <- function(case=c("single", "multi"), n=10000L, p=n,
     }
     list(fit=fit, seconds=median(times), repeats=times)
   })
+  if(preset.only) {
+    # Reuse the comparison fits only for this identical simulation. A new
+    # estimate requires rerendering from the full set of fitted objects.
+    result <- readRDS(file.path(cache,paste0(case,"-comparison.rds")))
+    original <- as.numeric(coef(result$fits[[1L]]))
+    current <- as.numeric(coef(preset$fit))
+    stopifnot(identical(original!=0,current!=0),
+              isTRUE(all.equal(original,current,tolerance=1e-8)),
+              identical(as.numeric(result$beta_true),as.numeric(sim$beta_true)),
+              identical(as.numeric(result$data$y),as.numeric(sim$y)))
+    path <- file.path(output,paste0(case,"-metrics.csv"))
+    scores <- read.csv(path)
+    m <- l0glmMetrics(preset$fit,beta_true=sim$beta_true)
+    stopifnot(scores$method[1L]=="L0glm",scores$TP[1L]==m$TP,scores$FP[1L]==m$FP,
+              isTRUE(all.equal(scores$gic[1L],m$gic,tolerance=1e-9)))
+    scores$seconds[1L] <- preset$seconds
+    write.csv(scores,path,row.names=FALSE)
+    write.csv(data.frame(run=seq_along(preset$repeats),seconds=preset$repeats),
+              file.path(output,paste0(case,"-preset-timings.csv")),row.names=FALSE)
+    print(scores[1L,c("method","seconds","gic","TP","FP")])
+    return(invisible(preset))
+  }
   gic <- lapply(c("lasso", "relaxed_lasso"), function(method) checkpoint(method,
     sparseGLM(sim, family=poisson("identity"), method=method,
       tune="gic", nlambda=10L, nonnegative=TRUE, intercept=FALSE, screen="none",

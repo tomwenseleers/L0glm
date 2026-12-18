@@ -449,7 +449,9 @@
 #'   dimensions; see \link{local_search} for multichannel counting.
 #'   After fitting, including
 #'   SIS/ISIS and any original-channel refit, optionally refine the support by
-#'   additions, deletions and small exchanges. See \link{local_search}.
+#'   additions, deletions and small exchanges. Eligible single-response fits
+#'   also try simultaneous two-predictor swaps when these moves stall.
+#'   See \link{local_search}.
 #' @param control.local Named advanced controls for the optional support search;
 #'   see \link{local_search}. Ignored when \code{local.search=FALSE}.
 #' @param group.maxit Integer  specifying the maximum number of iterations to

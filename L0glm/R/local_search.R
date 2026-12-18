@@ -317,6 +317,11 @@ L0glm_local_refine <- function(fit,args,control=list(),support.only=FALSE) {
   block.evaluations<-channel.evaluations<-cache.hits<-0L
   history <- list(data.frame(iteration=0L,move="initial",value=score$value,GIC=score$GIC,
     selected=score$selected,nonzero=score$nonzero,evaluations=0L))
+  # Only scalar, training-objective searches use the two-column score.
+  pair.enabled <- m==1L && (is.null(kind) || identical(kind,"nb")) &&
+    is.null(d$validation) && control$max.swap>=2L && control$pair.width>=2L
+  pair.trials <- list()
+  pair.seconds <- 0
   proposals <- list();stop.reason <- "iteration_limit"
   unbounded <- is.infinite(score$value) && score$value<0
   if(unbounded) stop.reason <- "unbounded_criterion"
@@ -383,8 +388,15 @@ L0glm_local_refine <- function(fit,args,control=list(),support.only=FALSE) {
       }
     }
     if(certified(score)) {endpoint.nonzero<-TRUE;stop.reason<-"endpoint_nonzero_certificate";break}
-    scan <- L0glm_local_scan(current,d,control,active);screen.seconds <- screen.seconds+scan$seconds
-    add <- scan$indices
+    free <- length(active)-length(mandatory)
+    inactive <- length(d$pool)-free
+    try.pair <- pair.enabled && length(active)<=control$size.max && free>=2L && inactive>=2L
+    # Reuse the primary scan. Ordinary moves keep their original shortlist.
+    scan.control <- control
+    if(try.pair && inactive>control$pair.width)
+      scan.control$top <- max(control$top,control$pair.width)
+    scan <- L0glm_local_scan(current,d,scan.control,active);screen.seconds <- screen.seconds+scan$seconds
+    add <- head(scan$indices,control$top)
     drops <- head(L0glm_local_drop_rank(current,d,scan$context),control$drop)
     for(j in add) {mask<-base;mask[j,]<-allowed[j,];evaluate(mask,paste0("add:",j))}
     for(k in seq.int(2L,max(2L,min(control$max.swap,length(add))))) if(k<=length(add) && k<=control$max.swap) {
@@ -445,6 +457,20 @@ L0glm_local_refine <- function(fit,args,control=list(),support.only=FALSE) {
         }
       }
     }
+    if(best$move=="none" && try.pair && evaluations<control$max.evals) {
+      started <- as.numeric(Sys.time())
+      pair <- L0glm_local_pair(current,d,active,scan,control$pair.width)
+      pair.seconds <- pair.seconds+max(0,as.numeric(Sys.time())-started)
+      if(!is.null(pair)) {
+        pair.trials[[length(pair.trials)+1L]] <- pair
+        if(is.finite(pair$gain) && pair$gain>0) {
+          mask <- base
+          mask[pair$out,] <- FALSE
+          mask[pair$inward,] <- TRUE
+          evaluate(mask,paste(c("swap2",pair$out,pair$inward),collapse=":"))
+        }
+      }
+    }
     if(best$move=="none") {stop.reason<-if(evaluations>=control$max.evals) "evaluation_limit" else "no_improving_tested_move";break}
     current<-best$model;score<-best$score
     B_cur<-L0glm_local_pattern(current)$matrix
@@ -476,6 +502,7 @@ L0glm_local_refine <- function(fit,args,control=list(),support.only=FALSE) {
     proposals=if(length(proposals))do.call(rbind,proposals)else data.frame(),
     seconds=proc.time()[[3L]]-clock,screen.seconds=screen.seconds,refit.seconds=refit.seconds,
     evaluations=evaluations,failures=failures,scope=scope,pool=pool,
+    pair.trials=pair.trials,pair.seconds=pair.seconds,
     target=if(is.null(d$validation))control$target else "validation",
     block.evaluations=block.evaluations,channel.evaluations=channel.evaluations,cache.hits=cache.hits,
     lambda=d$lambda,scoring.floor=control$mu.floor,common.dispersion=d$common.phi,

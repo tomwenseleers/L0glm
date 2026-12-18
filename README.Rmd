@@ -73,9 +73,9 @@ library(L0glm)
 
 In later sessions, just run `library(L0glm)`.
 
-If you already have the dependencies, you can also download L0glm 0.2.0.9008 for manual installation. Choose the ZIP that matches your R version.
+If you already have the dependencies, you can also download L0glm 0.2.0.9009 for manual installation. Choose the ZIP that matches your R version.
 
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9008.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9008.zip)
+[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.5/L0glm_0.2.0.9009.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/L0glm/master/docs/bin/windows/contrib/4.6/L0glm_0.2.0.9009.zip)
 
 ### Building from source
 
@@ -91,7 +91,7 @@ The special-family examples use `mgcv`, and the Cox examples also use `survival`
 ## One million predictor example
 
 <!-- BEGIN million-intro -->
-This Gaussian simulation has **one million predictors**, 1,000 observations and 60 nonzero effects. One default L0glm call takes **2.69 seconds** and recovers **46 true effects with no false positives**.
+This Gaussian simulation has **one million predictors**, 1,000 observations and 60 nonzero effects. One default L0glm call takes **2.65 seconds** and recovers **46 true effects with no false positives**.
 <!-- END million-intro -->
 
 ```r
@@ -114,13 +114,13 @@ l0glmMetrics(fit, beta_true=beta)[
 <!-- BEGIN readme-million-comparison -->
 | Method | Selection | Seconds | GIC | TP | FP | F1 | MCC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **L0glm + ISIS** | **GIC preset** | **2.69** | **4195** | **46** | **0** | **0.868** | **0.876** |
+| **L0glm + ISIS** | **GIC preset** | **2.65** | **4195** | **46** | **0** | **0.868** | **0.876** |
 | LASSO | 5-fold CV | 205.98 | 14106 | 42 | 373 | 0.177 | 0.266 |
 | Relaxed LASSO | 5-fold CV | 188.73 | 4475 | 31 | 1 | 0.674 | 0.707 |
 <!-- END readme-million-comparison -->
 
 <!-- BEGIN million-speed -->
-L0glm is **77× faster than five-fold-CV LASSO** in this comparison, recovering **46 true effects with no false positives**.
+L0glm is **78× faster than five-fold-CV LASSO** in this comparison, recovering **46 true effects with no false positives**.
 <!-- END million-speed -->
 
 L0glm uses its GIC preset with automatic ISIS screening and local support refinement.
@@ -145,7 +145,7 @@ recovering **50 of 60 effects with one false positive**, compared with
 ## Abess benchmark problems
 
 <!-- BEGIN readme-abess-highlight -->
-With **20,000 predictors**, L0glm matches ABESS's Gaussian GIC and support recovery in **0.27 s versus 1.80 s**. Its logistic fit takes **0.44 s**, recovering **14.7 of 20 true effects** with **no false positives** on average across three replications.
+With **20,000 predictors**, L0glm matches ABESS's Gaussian test RMSE and support recovery in **0.28 s versus 1.80 s**. Its logistic fit takes **0.75 s**, recovering **14.7 of 20 true effects** with **no false positives** on average across three replications.
 <!-- END readme-abess-highlight -->
 
 The [full comparison](https://tomwenseleers.github.io/L0glm/articles/performance.html#abess-benchmark-problems)
@@ -158,7 +158,7 @@ A blurred Poisson spike train has **10,000 observations, 10,000 candidate peak
 positions and 1,000 true peaks**.
 
 <!-- BEGIN readme-single-highlight -->
-L0glm achieves **F1 0.845 in 0.14 s** with its GIC preset, compared with **F1 0.534 in 6.70 s** for fully relaxed LASSO tuned by five-fold CV.
+L0glm achieves **F1 0.845 in 0.15 s** with its GIC preset, compared with **F1 0.534 in 6.70 s** for fully relaxed LASSO tuned by five-fold CV.
 <!-- END readme-single-highlight -->
 
 See the [single-sample comparison](https://tomwenseleers.github.io/L0glm/articles/performance.html#single-sample-deconvolution)
@@ -181,13 +181,13 @@ fit_multi <- l0glmFit(multi$X, multi$y, family=poisson("identity"),
 ```
 
 <!-- BEGIN multi-speed -->
-L0glm recovers **944 of 1,000 true peaks with 11 false positives** in **11.06 seconds**. In this benchmark it is **22.1× faster than GIC-tuned group LASSO** and **289× faster than relaxed group LASSO tuned by five-fold CV**.
+L0glm recovers **944 of 1,000 true peaks with 11 false positives** in **13.01 seconds**. In this benchmark it is **18.8× faster than GIC-tuned group LASSO** and **246× faster than relaxed group LASSO tuned by five-fold CV**.
 <!-- END multi-speed -->
 
 <!-- BEGIN readme-multi-comparison -->
 | Method | Selection | Seconds | GIC | TP | FP | F1 | MCC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **L0glm** | **GIC preset** | **11.06** | **5606331** | **944** | **11** | **0.966** | **0.962** |
+| **L0glm** | **GIC preset** | **13.01** | **5606331** | **944** | **11** | **0.966** | **0.962** |
 | Relaxed group LASSO | GIC path | 906.34 | 6138687 | 909 | 309 | 0.820 | 0.802 |
 | Relaxed group LASSO | 5-fold CV | 3199.62 | 6198648 | 962 | 502 | 0.781 | 0.769 |
 <!-- END readme-multi-comparison -->
@@ -226,6 +226,14 @@ after any SIS/ISIS screening. `TRUE` enables refinement for larger models and
 and [benchmark examples](https://tomwenseleers.github.io/L0glm/articles/performance.html#abess-benchmark-problems).
 The option is available in `l0glmFit()`, `l0nnPois()` and `l0glmTune()`, including
 CV training fits.
+
+When the usual moves stall, a single-response GLM can still improve by
+**swapping two predictors at once**. L0glm scores all pairs of removable
+terms against pairs of up to 32 eligible replacements and refits the most
+promising exchange. On [100 small exact-cover problems](https://tomwenseleers.github.io/L0glm/articles/performance.html#two-predictor-swaps)
+the default fit reached the known minimum in **100 of 100 cases**, compared
+with 96 when this step was disabled. Use `control.local = list(pair.width = 0L)`
+to make the same comparison on your data.
 
 ```r
 gic <- l0glmTune(multi$X, multi$y, family=poisson("identity"),
@@ -321,7 +329,7 @@ appreciate a citation to the package:
 
 Wenseleers T, Lanzas L, Vanderaa C (2026).
 *L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models*.
-R package version 0.2.0.9008,
+R package version 0.2.0.9009,
 <https://tomwenseleers.github.io/L0glm/>.
 
 The [Authors and Citation page](https://tomwenseleers.github.io/L0glm/authors.html#citation) also provides the

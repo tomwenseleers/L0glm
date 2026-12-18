@@ -2,8 +2,42 @@ These measured examples supply the README and pkgdown tutorials. Install the
 checkout of L0glm you want to measure, and run the scripts with that installation
 first on the R library path.
 
-The million-predictor and L0glm deconvolution runs use L0glm 0.2.0.9007.
-See [`sessionInfo.txt`](sessionInfo.txt) for R and dependency versions.
+The paired exchange benchmarks and updated L0glm preset results use
+L0glm 0.2.0.9009. [Session information](pair-session.txt) records the
+runtime and dependencies. Measurements for the competing packages are
+retained from the original comparisons.
+
+### Simultaneous two-predictor exchanges
+
+Run the following from the repository root in a fresh session. The paired
+regression function checks the original input hashes before refreshing the
+20,000-predictor comparison. The reference machine starts R with
+`OPENBLAS_NUM_THREADS=16` and applies `l0glmThreads(blas=1L,openmp=1L)`
+before simulation and fitting. Changing the startup value can change the
+eigenvectors used by `MASS::mvrnorm()` in the abess generator.
+
+```r
+source("benchmarks/benchmark_pair_search.R")
+benchmark_pair_covers()
+benchmark_pair_regression()
+benchmark_pair_million(filebacked=FALSE)
+benchmark_pair_million(filebacked=TRUE)
+```
+
+The control `pair.width=0L` keeps the standard additions, deletions and
+batch exchanges. The default adds joint scoring of simultaneous exchanges.
+The control and default alternate order. Four exact-cover cases are
+independently checked by enumerating all 4,096 subsets. The
+`pair-cover-R*.csv` files record optimal supports by R version. Run
+`benchmark_pair_covers()` in separate output directories to compare versions
+while keeping the timing runs separate. The 52 regression
+problems span 1,000 and 20,000 predictors. The million-predictor test uses
+the same random draws in both a dense R matrix and an 8 GB file-backed
+matrix with streamed ISIS. The in-memory median supplies the main comparison.
+Only the fit and selection are timed. `pair_seconds` measures ranking time
+and excludes refits.
+
+### Full comparison workflows
 
 From the repository root, run:
 
@@ -18,6 +52,12 @@ Then run `Rscript benchmarks/render_readme.R` and
 `Rscript L0glm/pkgdown/build.R` to publish the same tables in the README and website.
 The README renderer runs `python benchmarks/update_website_tables.py` and reuses
 the published figures; it does not rerun the large fitting comparisons.
+After running the full workflow, `website_deconvolution("single", preset.only=TRUE)`
+and `website_deconvolution("multi", preset.only=TRUE)` remeasure only L0glm.
+Each compares the current support, coefficients, response and reference
+parameters with the saved comparison before refreshing the timings. These
+large fits exceed the size limit for the pair search.
+
 The fitting function also accepts a subset of cases, for example
 `website_fit_examples("million")`. Deconvolution fits are recomputed by default.
 Use `reuse=TRUE` only to resume checkpoints made with the same package versions,
@@ -30,7 +70,7 @@ Screening uses the physical cores (eight on this workstation), with one BLAS
 thread. Deconvolution has 10,000 observations, 10,000 predictors and 1,000 true
 peaks; the multichannel simulation retains all 226 informative mass channels.
 L0glm uses a direct `l0glmFit(..., lambda="gic",
-parallelize=TRUE, ncores=4L)` call. Its time is the median of three runs
+ncores=4L)` call. Its time is the median of three runs
 returning matching coefficients. GIC-tuned LASSO and fully relaxed LASSO
 search ten lambda values, scoring each using the original Poisson likelihood.
 The five-fold CV comparisons use native `cv.glmnet`, the same ten-value lambda

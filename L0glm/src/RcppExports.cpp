@@ -319,6 +319,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// local_pair_search_cpp
+Rcpp::List local_pair_search_cpp(Rcpp::NumericMatrix H, Rcpp::NumericMatrix C, Rcpp::NumericMatrix U, Rcpp::NumericVector b, Rcpp::NumericVector v, Rcpp::IntegerVector eligible);
+RcppExport SEXP _L0glm_local_pair_search_cpp(SEXP HSEXP, SEXP CSEXP, SEXP USEXP, SEXP bSEXP, SEXP vSEXP, SEXP eligibleSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type H(HSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type C(CSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type U(USEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type b(bSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type v(vSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type eligible(eligibleSEXP);
+    rcpp_result_gen = Rcpp::wrap(local_pair_search_cpp(H, C, U, b, v, eligible));
+    return rcpp_result_gen;
+END_RCPP
+}
 // solver_workspace_budget_cpp
 double solver_workspace_budget_cpp(double requested, int nthreads);
 RcppExport SEXP _L0glm_solver_workspace_budget_cpp(SEXP requestedSEXP, SEXP nthreadsSEXP) {
@@ -919,6 +934,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_L0glm_glm_native_pass_cpp", (DL_FUNC) &_L0glm_glm_native_pass_cpp, 11},
     {"_L0glm_ridge_pilot_residual_cpp", (DL_FUNC) &_L0glm_ridge_pilot_residual_cpp, 4},
     {"_L0glm_signal_start_cpp", (DL_FUNC) &_L0glm_signal_start_cpp, 7},
+    {"_L0glm_local_pair_search_cpp", (DL_FUNC) &_L0glm_local_pair_search_cpp, 6},
     {"_L0glm_solver_workspace_budget_cpp", (DL_FUNC) &_L0glm_solver_workspace_budget_cpp, 2},
     {"_L0glm_solver_workspace_estimate_cpp", (DL_FUNC) &_L0glm_solver_workspace_estimate_cpp, 3},
     {"_L0glm_solver_sparse_workspace_cpp", (DL_FUNC) &_L0glm_solver_sparse_workspace_cpp, 3},

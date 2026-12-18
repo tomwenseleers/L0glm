@@ -605,7 +605,8 @@ shortlist moves; the actual objective is evaluated after refitting each trial.
 ### Refit candidate supports and accept the best move
 
 With the default controls, a round tests the two highest-ranked additions,
-the two lowest-ranked removals, one-for-one swaps and a two-term exchange.
+the two lowest-ranked removals, one-for-one swaps and a joint exchange
+based on the two leading candidates on either side.
 Following a tentative removal, a fresh conditional score scan proposes
 replacements that may have been masked by that term. Multichannel fits also
 test promising individual coefficient additions and small-entry deletions.
@@ -635,6 +636,54 @@ Among the tested candidates, accept the best only if
 Q_{\mathrm{trial}}<Q_t-\epsilon\max\{1,|Q_t|\},\qquad
 \epsilon=10^{-8}\ \text{by default}.
 \]
+
+### Simultaneous two-predictor exchanges
+
+Two correlated predictors can partly compensate for two missing effects.
+Replacing either on its own may then give no improvement. If the usual moves
+stall, the default search scores pairs jointly. It considers every pair of
+removable active predictors and every pair of up to 32 eligible replacements,
+retaining the highest efficient scores if the pool is larger.
+
+For a single response, let \(A\) and \(Z\) denote the active and candidate
+design columns, \(W\) the diagonal working weights and \(s\) the score with
+respect to the linear predictor. On the working scale define
+
+\[
+\begin{aligned}
+ H &=(A^\top W A)^{-1}, & C &= H A^\top W Z,\\
+ U &= Z^\top W Z-C^\top A^\top W Z, & b &= \beta_A+H A^\top s,\\
+ v &= Z^\top s-C^\top A^\top s .
+\end{aligned}
+\]
+
+For the two outgoing indices \(D\) and two incoming indices \(J\), put
+\(K=(H_{DD})^{-1}\) and \(M=C_{DJ}\). Imposing zero coefficients on \(D\)
+costs \(b_D^\top K b_D\) in the working sum of squares. Profiling out the
+retained terms gives the conditional score \(g=v_J+M^\top K b_D\) and
+information \(F=U_{JJ}+M^\top K M\) for the replacements. The net reduction is
+
+\[
+ \Delta(D,J)=g^\top F^{-1}g-b_D^\top K b_D .
+\]
+
+Both inverses inside the search are two by two. With \(a\) removable terms
+and \(q\) shortlisted candidates, the native loop scores up to
+\(\binom{a}{2}\binom{q}{2}\) exchanges from a single set of cross-products.
+It skips numerically singular systems. For unconstrained Gaussian regression
+with an identity link, this ranks equal-size, full-rank supports by the
+weighted residual sum of squares after refitting. In other GLMs the
+quadratic score is approximate. Coefficient bounds can also change the
+ranking. Only the best positive proposal is refitted, with all original
+constraints. The fitted objective decides whether to accept it.
+
+An accepted exchange starts another ordinary round if budget remains.
+This step applies to single-response GLMs and negative binomial models with
+at most `size.max` active coordinates. It skips predictor groups, validation
+targets, Cox and multichannel fits. Set `control.local = list(pair.width = 0L)`
+to switch off just this step. See the [exact-cover benchmark](performance.html#two-predictor-swaps).
+
+### Acceptance and stopping
 
 The initial restricted refit and final polishing refit use the same acceptance
 rule. Consequently the returned objective cannot exceed that of the initial
@@ -1763,7 +1812,10 @@ mandatory rows, starting-value eligibility masks and search controls.
    zero block design may be omitted from the coefficient solve; Cox risk sets
    remain complete. Independent channels with unchanged support reuse their
    coefficient fits. Repeated masks share cached candidate results.
-6. Accept the best tested candidate only when
+6. If the usual moves stall, score simultaneous two-predictor exchanges
+   in eligible single-response models. Refit the highest-scoring pair if
+   its working gain is positive and the budget permits.
+7. Accept the best tested candidate only when
    \[
    Q_{\rm trial}<Q_t-\epsilon\max\{1,|Q_t|\}.
    \]
@@ -1771,7 +1823,7 @@ mandatory rows, starting-value eligibility masks and search controls.
    budget is reached. A final full-support refit is accepted by the same rule.
    With validation, replace \(Q\) throughout the acceptance rule by held-out
    deviance.
-7. Restore original coefficient dimensions and retain the initial fit state,
+8. Restore original coefficient dimensions and retain the initial fit state,
    accepted history, final target, timing and stopping reason.
 
 This gives \(Q_{\rm returned}\le Q_0\) at the stated scoring convention.
@@ -1796,7 +1848,7 @@ source:
 | Special-family passes | [families_common.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/families_common.R), [family_nb.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/family_nb.R), [family_multinomial.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/family_multinomial.R), [family_cox.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/family_cox.R), [family_cox_pcg.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/family_cox_pcg.R) |
 | Screening and outer ISIS | [sis_context.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/sis_context.R), [sis.cpp](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/src/sis.cpp), [isis_glm.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/isis_glm.R), [screening_cache.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/screening_cache.R), [screening.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/screening.R) |
 | Backtracking and validation | [irls.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/irls.R), [validation.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/validation.R) |
-| Optional support refinement | [local_search.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search.R), [local_search_context.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_context.R), [local_search_refit.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_refit.R), [local_search_workspace.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_workspace.R), [local_search_dispatch.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_dispatch.R) |
+| Local support refinement | [local_search_pairs.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_pairs.R), [local_pairs.cpp](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/src/local_pairs.cpp), [local_search.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search.R), [local_search_context.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_context.R), [local_search_refit.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_refit.R), [local_search_workspace.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_workspace.R), [local_search_dispatch.R](https://github.com/tomwenseleers/L0glm/blob/master/L0glm/R/local_search_dispatch.R) |
 
 ## References
 

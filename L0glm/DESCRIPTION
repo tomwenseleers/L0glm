@@ -1,8 +1,8 @@
 Package: L0glm
 Type: Package
 Title: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models
-Version: 0.2.0.9008
-Date: 2026-12-16
+Version: 0.2.0.9009
+Date: 2026-12-18
 Authors@R: c(person("Tom", "Wenseleers", role = c("aut", "cre"),
     	     email = "tom.wenseleers@kuleuven.be"),
     	     person("Laura", "Lanzas", role = c("aut"),
