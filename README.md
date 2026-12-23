@@ -224,14 +224,6 @@ and [benchmark examples](https://tomwenseleers.github.io/L0glm/articles/performa
 The option is available in `l0glmFit()`, `l0nnPois()` and `l0glmTune()`, including
 CV training fits.
 
-When the usual moves stall, a single-response GLM can still improve by
-**swapping two predictors at once**. L0glm scores all pairs of removable
-terms against pairs of up to 32 eligible replacements and refits the most
-promising exchange. On [100 small exact-cover problems](https://tomwenseleers.github.io/L0glm/articles/performance.html#two-predictor-swaps)
-the default fit reached the known minimum in **100 of 100 cases**, compared
-with 96 when this step was disabled. Use `control.local = list(pair.width = 0L)`
-to make the same comparison on your data.
-
 ```r
 gic <- l0glmTune(multi$X, multi$y, family=poisson("identity"),
   tune="gic", nlambda=10L, nonnegative=TRUE, grouped=TRUE)

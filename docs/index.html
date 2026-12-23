@@ -275,11 +275,6 @@ Obtain <a href="articles/inference.html">posterior, conditional or bootstrap sta
 <p>The dense design occupies about 8 GB. See the <a href="articles/high-dimensional.html">SIS/ISIS tutorial</a> and the <a href="articles/file-backed.html">file-backed example</a> for designs larger than RAM. The <a href="articles/L0glm.html">getting-started guide</a> explains prediction and tuning.</p>
 </div>
 <div class="section level2">
-<h2 id="why-swap-two-predictors-at-once">Why swap two predictors at once?<a class="anchor" aria-label="anchor" href="#why-swap-two-predictors-at-once"></a>
-</h2>
-<p>A model can get stuck when replacing either of two predictors alone leaves the fit unchanged. L0glm then scores simultaneous exchanges and refits the best positive proposal. The exchange is accepted only if it improves the fitted objective. In a <a href="articles/performance.html#two-predictor-swaps">benchmark with a known global minimum</a>, this recovered the optimum in <strong>100 out of 100 problems</strong>. Four required a joint exchange.</p>
-</div>
-<div class="section level2">
 <h2 id="application-sparse-deconvolution">Application: sparse deconvolution<a class="anchor" aria-label="anchor" href="#application-sparse-deconvolution"></a>
 </h2>
 <p>In <strong>GC/MS analysis</strong>, overlapping chromatographic peaks have distinct mass spectra. Recovering their peak times and spectra together is a natural application of grouped L₀ regression. This Poisson simulation has <strong>10,000 observations, 10,000 candidate peak locations, 1,000 true peaks and 226 mass channels</strong>.</p>

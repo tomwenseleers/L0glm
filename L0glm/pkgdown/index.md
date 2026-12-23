@@ -119,15 +119,6 @@ The dense design occupies about 8 GB. See the
 [file-backed example](articles/file-backed.html) for designs larger than RAM.
 The [getting-started guide](articles/L0glm.html) explains prediction and tuning.
 
-## Why swap two predictors at once?
-
-A model can get stuck when replacing either of two predictors alone leaves
-the fit unchanged. L0glm then scores simultaneous exchanges and refits the
-best positive proposal. The exchange is accepted only if it improves the
-fitted objective. In a [benchmark with a known global minimum](articles/performance.html#two-predictor-swaps),
-this recovered the optimum in **100 out of 100 problems**. Four required a
-joint exchange.
-
 ## Application: sparse deconvolution
 
 In **GC/MS analysis**, overlapping chromatographic peaks have distinct mass
