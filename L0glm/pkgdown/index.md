@@ -183,9 +183,9 @@ and then fit a log-concave profile for each component. GCMSprime handles
 chromatogram files, quantification and spectral library search.
 [logconNMF deconvolution](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.html) ·
 [GCMSprime workflow](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html) ·
-Related low-rank exponential-family packages: [bestrankGMF](https://tomwenseleers.github.io/bestrankGMF/) ·
-[bestrankGTF](https://tomwenseleers.github.io/bestrankGTF/) ·
-[bestrankGRDA](https://tomwenseleers.github.io/bestrankGRDA/)
+Related low-rank exponential-family packages: [autoGMF](https://tomwenseleers.github.io/autoGMF/) ·
+[autoGTF](https://tomwenseleers.github.io/autoGTF/) ·
+[autoGRRR](https://tomwenseleers.github.io/autoGRRR/)
 
 ## Choose a starting point
 
