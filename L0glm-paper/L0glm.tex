@@ -1,4 +1,4 @@
-\documentclass[article]{jss}\usepackage[]{graphicx}\usepackage[]{xcolor}
+\documentclass[article,nojss,nofooter,noheadings]{jss}\usepackage[]{graphicx}\usepackage[]{xcolor}
 % maxwidth is the original width if it is less than linewidth
 % otherwise use linewidth (to make sure the graphics do not exceed the margin)
 \makeatletter
@@ -20,6 +20,7 @@
 \usepackage{booktabs,multirow,array}
 \usepackage{algorithm,algpseudocode}
 \usepackage{microtype}
+\hypersetup{hypertexnames=false,hidelinks}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
@@ -40,7 +41,7 @@
 \Shorttitle{\pkg{L0glm}: Scalable $L_0$-Penalized GLMs in \proglang{R}}
 
 \Abstract{
-Best subset selection and best subset of groups selection directly trade off log-likelihood against model cardinality, avoiding the systematic shrinkage bias and irrepresentability failures of convex $L_1$ relaxations. Yet applying $L_0$ regularization reliably across non-Gaussian generalized linear models (GLMs), multichannel responses, nonnegativity constraints, and ultrahigh-dimensional or file-backed designs remains computationally demanding. We introduce the \proglang{R} package \pkg{L0glm}, which unifies $L_0$- and grouped $L_0$-penalized regression across Gaussian, Poisson, binomial, Gamma, inverse Gaussian, quasi-likelihood, negative binomial (NB1 and NB2), joint multinomial (centered log-ratio), and Cox proportional hazards models. The core engine embeds an inverse-square adaptive ridge penalty calibrated by a factor of one quarter within iteratively reweighted least squares (IRLS), paired with a generalized information criterion (GIC) preset, bounded Pearson dispersion and shape updates, criterion-checked local combinatorial support refinement, and compiled \proglang{C++17}/\proglang{OpenMP} solvers spanning dense, sparse, wide (Woodbury), iterative conjugate-gradient, and box-constrained active-set regimes. For ultrahigh-dimensional and out-of-core problems, \pkg{L0glm} provides family-aware iterative sure independence screening (ISIS) directly over resident matrices, \pkg{bigmemory} backing files, HDF5 assays, and packed two-bit \proglang{PLINK} genotypes. In reproducible benchmarks, \pkg{L0glm} fits a one-million-predictor Gaussian model in 2.69\,s with zero false positives (77 times faster than five-fold cross-validated LASSO), recovers 944 of 1,000 overlapping peaks across 226 Poisson GC--MS channels in 11.06\,s (82 times faster than GIC-tuned relaxed group LASSO with F1 0.966 versus 0.820), and outperforms \pkg{biglasso} by 3.2 times in runtime on an 80\,GB disk-backed design while achieving lower test error and fewer false positives.
+Best subset selection and best subset of groups selection directly trade off log-likelihood against model cardinality, allowing support selection without imposing a continuing linear penalty on the size of retained effects. Yet applying $L_0$ regularization reliably across non-Gaussian generalized linear models (GLMs), multichannel responses, nonnegativity constraints, and ultrahigh-dimensional or file-backed designs remains computationally demanding. We introduce the \proglang{R} package \pkg{L0glm}, which unifies $L_0$- and grouped $L_0$-penalized regression across Gaussian, Poisson, binomial, Gamma, inverse Gaussian, quasi-likelihood, negative binomial (NB1 and NB2), joint multinomial (centered log-ratio), and Cox proportional hazards models. The core engine embeds an inverse-square adaptive ridge penalty calibrated by a factor of one quarter within iteratively reweighted least squares (IRLS), paired with a generalized information criterion (GIC) preset, bounded Pearson dispersion and shape updates, criterion-checked local combinatorial support refinement, and compiled \proglang{C++17}/\proglang{OpenMP} solvers spanning dense, sparse, wide (Woodbury), iterative conjugate-gradient, and box-constrained active-set regimes. For ultrahigh-dimensional and out-of-core problems, \pkg{L0glm} provides family-aware iterative sure independence screening (ISIS) directly over resident matrices, \pkg{bigmemory} backing files, HDF5 assays, and packed two-bit \proglang{PLINK} genotypes. In reproducible benchmarks, \pkg{L0glm} fits a one-million-predictor Gaussian model in 2.69\,s with zero false positives (77 times faster than five-fold cross-validated LASSO), recovers 944 of 1,000 overlapping peaks across 226 Poisson GC--MS channels in 11.06\,s (82 times faster than GIC-tuned relaxed group LASSO with F1 0.966 versus 0.820), and outperforms \pkg{biglasso} by 3.2 times in runtime on an 80\,GB disk-backed design while achieving lower test error and fewer false positives.
 }
 
 \Keywords{$L_0$ regularization, best subset selection, generalized linear models, adaptive ridge, iteratively reweighted least squares, multichannel deconvolution, sure independence screening, \proglang{R}}
@@ -71,14 +72,14 @@ Best subset selection and best subset of groups selection directly trade off log
 \section{Introduction} \label{sec:intro}
 %% ============================================================================
 
-Selecting a compact, interpretable set of active predictors while accurately estimating their effect sizes is central to modern statistical modeling across genomics, analytical chemistry, epidemiology, and signal processing. Penalized likelihood methods address this trade-off by minimizing negative twice log-likelihood plus a complexity penalty. The LASSO \citep{Tibshirani1996}, implemented broadly in \pkg{glmnet} \citep{Friedman2010,Simon2011}, replaces the discontinuous $L_0$ cardinality count with its tightest convex $L_1$ relaxation. Although convexity makes path computation fast, the $L_1$ penalty suffers from two well-known statistical limitations. First, it applies constant soft-thresholding shrinkage to every active coefficient, forcing a tension between excluding noise variables and avoiding severe attenuation of true signals \citep{Meinshausen2007,Zou2006}. Second, exact support recovery under $L_1$ or group-$L_1$ regularization requires stringent irrepresentability conditions \citep{Zhao2006,Bach2008}. Whenever predictors are strongly correlated---as in time-shifted deconvolution dictionaries, tightly linked genetic variants, or dense multi-block designs---irrepresentability fails dramatically and convex penalties flood the selected support with false positives even as sample size grows.
+Selecting a compact, interpretable set of active predictors while accurately estimating their effect sizes is central to modern statistical modeling across genomics, analytical chemistry, epidemiology, and signal processing. Penalized likelihood methods address this trade-off by minimizing negative twice log-likelihood plus a complexity penalty. The LASSO \citep{Tibshirani1996}, implemented in \pkg{glmnet} \citep{Friedman2010,Simon2011}, uses a convex $L_1$ penalty. Its relationship to counting variables depends on bounds on their coefficients (Section~\ref{sec:mip}). A coefficient that survives selection still pays for its magnitude. With orthonormal predictors this gives soft thresholding, and more generally it can induce appreciable shrinkage \citep{Meinshausen2007,Zou2006}. Exact support recovery by the ordinary or group LASSO typically requires restrictions on how inactive predictors can be represented by active ones \citep{Zhao2006,Bach2008}. In a time-shifted dictionary, for example, an inactive peak can be almost the average of two neighboring active peaks. The resulting difficulty depends on the signs and the joint design. A large pairwise correlation alone does not establish a violation.
 
 Nonconvex folded-concave penalties such as SCAD \citep{Fan2001} and MCP \citep{Zhang2010}, available in \pkg{ncvreg} \citep{Breheny2011} and \pkg{grpreg} \citep{Breheny2015}, substantially reduce shrinkage bias, while recent breakthroughs in discrete optimization have revived direct $L_0$ best subset selection via mixed-integer optimization \citep{Bertsimas2016}, coordinate descent with local combinatorial swaps in \pkg{L0Learn} \citep{Hazimeh2020,Hazimeh2023}, and polynomial-time splicing in \pkg{abess} \citep{Zhu2020,Zhu2022,Zhang2023}. Despite these advances, practitioners still face fragmented tooling when moving beyond unconstrained Gaussian or canonical logistic models. Specifically, existing \proglang{R} \citep{RCore2025} packages rarely combine: (i)~non-canonical identity-link count models (such as nonnegative Poisson and negative binomial deconvolution), (ii)~shared-support multichannel best subset of groups selection (BSGS) over hundreds of correlated responses, (iii)~joint class-symmetric centered-log-ratio (CLR) multinomial and Breslow Cox survival models under one interface, (iv)~a principled single-fit information criterion preset that avoids costly grid tuning and cross-validation, (v)~native \proglang{OpenMP} screening over out-of-core \pkg{bigmemory} \citep{Kane2013}, HDF5, and packed \proglang{PLINK} genotype matrices, and (vi)~integrated post-selection conditional posterior sampling and staged interaction selection.
 
 \begin{table}[t!]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.6pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
@@ -141,7 +142,46 @@ A decisive practical advantage of formulating selection directly on the $-2\ell 
 \lambda_{\mathrm{MBIC}} &= \log n_{\mathrm{IC}} + 2\log(p/4).
 \end{aligned}
 \end{equation}
-The default high-dimensional preset $\lambda_{\mathrm{GIC}}$ follows \citet{Fan2013}, who showed that penalizing model dimension by $\log(p)\log\log(n)$ achieves selection consistency in ultra-high-dimensional GLMs with $\log p = o(n^{c})$. Extended BIC \citep{Chen2008} with $\gamma = 1$ and modified BIC provide closely related alternatives.
+The default high-dimensional preset $\lambda_{\mathrm{GIC}}$ follows \citet{Fan2013}, whose consistency results require conditions on the candidate models, signal strengths and design. We use this scale as a default, with no general guarantee of recovering the active set. Extended BIC \citep{Chen2008} with $\gamma = 1$ and modified BIC provide closely related alternatives.
+
+\subsection{Binary indicators and the geometry of the relaxation} \label{sec:mip}
+
+Suppose that an optional predictor can have a coefficient anywhere in
+$[-M_j,M_j]$, with $0<M_j<\infty$. A binary variable $z_j$ records permission
+to use it. Consider the program
+\begin{equation}\label{eq:mip}
+ \begin{aligned}
+ \min_{\beta,\psi,z}\quad & -2\ell(\beta,\psi)+\lambda\sum_{j\in\mathcal P}z_j\\
+ \text{subject to}\quad & -M_j z_j\leq\beta_j\leq M_j z_j,\qquad
+ z_j\in\{0,1\}\quad(j\in\mathcal P).
+ \end{aligned}
+\end{equation}
+For $\lambda>0$, a minimizer sets $z_j=1$ exactly when $\beta_j\ne0$.
+This recovers Equation~\ref{eq:l0_single} on the box. To retain the optimum
+of an unbounded problem, the bounds must contain an optimum of that
+problem. Too small a bound can exclude a genuine peak. Very large
+bounds make a continuous relaxation weak. With a fixed Gaussian variance
+and linear constraints, Equation~\ref{eq:mip} is a mixed-integer quadratic
+program \citep{Bertsimas2016}. Other likelihoods need their own loss
+representations. One binary switch per group encodes a shared support.
+Replacing the penalty by a budget $\sum_j z_j\leq s$ poses a related
+question. Some optimal model sizes under a budget can be skipped entirely
+as $\lambda$ varies.
+
+If $0\leq z_j\leq1$, the least expensive feasible switch is
+$|\beta_j|/M_j$. Eliminating the switches gives a weighted LASSO penalty
+$\lambda\sum_j|\beta_j|/M_j$ on the same box. This is the convex envelope
+of the count on that box, up to $\lambda$. Indeed, each coefficient is a
+mixture of zero and the endpoint with its sign, with endpoint probability
+$|\beta_j|/M_j$. Taking independent mixtures gives a random vector of mean
+$\beta$ and expected count $\sum_j|\beta_j|/M_j$. Jensen's inequality
+bounds every convex minorant by this expectation, and the bound itself
+is a convex minorant. Additional constraints can change the envelope.
+For instance, sharing a switch across a row of bounded coefficients
+gives a maximum of scaled absolute values for that row in this relaxation.
+An exact mixed-integer search can use lower bounds to certify its objective
+gap. The adaptive algorithm below checks candidate improvements directly
+and provides no such certificate.
 
 \subsection{IRLS with calibrated inverse-square adaptive ridge} \label{sec:irls_ar}
 
@@ -291,7 +331,7 @@ To scale beyond resident RAM without altering modeling syntax, \code{l0glmData()
 \section[Illustrations in R]{Illustrations in \proglang{R}} \label{sec:illustrations}
 %% ============================================================================
 
-This section walks through self-contained, reproducible workflows executed directly via \pkg{knitr} with \pkg{L0glm} \code{0.2.0.9007}.
+This section walks through self-contained, reproducible workflows executed directly via \pkg{knitr} with \pkg{L0glm} version 0.2.0.9009.
 
 \subsection{Standard GLMs, tuning paths, and conditional posterior inference} \label{sec:ill_glm}
 
@@ -387,7 +427,7 @@ Intercept  0.02092 -0.2274  0.20646
 R> max(abs(rowSums(B_mn)))
 \end{Sinput}
 \begin{Soutput}
-[1] 1.11e-16
+[1] 1.249e-16
 \end{Soutput}
 \begin{Sinput}
 R> # 3. Cox proportional hazards (right-censored survival)
@@ -500,7 +540,7 @@ Following higher-dimensional extensions of the \pkg{abess} benchmark suite \cite
 \begin{table}[t!]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}llrrrrrrrrrr@{}}
 \toprule
 & & \multicolumn{5}{c}{Gaussian ($n=500, p=20{,}000, k=40$)} & \multicolumn{5}{c}{Logistic ($n=1{,}000, p=20{,}000, k=20$)} \\
@@ -565,17 +605,17 @@ Relaxed LASSO & 5-fold CV & 188.73 & 4,475 & 31 & 1 & 29 & 0.674 & 0.707 \\
 
 High-resolution analytical chemistry offers a stringent real-world test of grouped $L_0$ selection under extreme predictor collinearity. In gas chromatography--mass spectrometry (GC--MS), each chemical compound elutes with a smooth peak-shape function (point spread function, PSF) across retention scans while emitting a sparse mass spectrum over $m$ ion channels. Placing shifted PSF copies into a sparse Toeplitz design $X \in \R_+^{n \times p}$ casts simultaneous peak detection and spectral deconvolution as nonnegative grouped Poisson regression $Y_{ij} \sim \mathrm{Poisson}\{(X B)_{ij}\}$, $B \ge 0$ \citep{DeRooi2011}.
 
-We evaluated \code{simul(method = 4L, n = 10000L, p = 10000L, n\_nonzero = 1000L, seed = 2L)}, which generates 1,000 overlapping chromatographic peaks across all $m = 226$ informative mass channels (2.26 million ion counts and 2.26 million coefficients). Because neighbouring shifted PSF columns overlap heavily, the empirical group-LASSO irrepresentability diagnostic of \citet{Bach2008},
+We simulated 1,000 overlapping chromatographic peaks with \code{simul}, setting \code{method = 4L}, \code{n = p = 10000L}, \code{n\_nonzero = 1000L} and \code{seed = 2L}. The $m=226$ informative mass channels give 2.26 million count measurements and 2.26 million candidate coefficients. Because neighbouring shifted PSF columns overlap heavily, the empirical group-LASSO irrepresentability diagnostic of \citet{Bach2008},
 \[
 \max_{j \notin S} \norm{A_j^\top A_S (A_S^\top A_S)^{-1} U_S}_2,
 \qquad U_{j\cdot} = B_{j\cdot}^* / \norm{B_{j\cdot}^*}_2,
 \]
-equals 20.54---more than twenty times the consistency threshold of~$1$. Consequently, convex group LASSO is theoretically barred from consistent group recovery on this design regardless of tuning parameter choice.
+equals 20.54. Here $A$ is the convolution dictionary, $S$ indexes active peaks and $U_S$ contains their normalized spectra. This exceeds the reference value of one for the least-squares group LASSO. For Poisson losses the likelihood curvature depends on the means. This unweighted diagnostic indicates a difficult design but cannot by itself prove inconsistency for every count-model fit or tuning rule.
 
 \begin{table}[t!]
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}llrrrrrrrrr@{}}
 \toprule
 Problem & Method & Selection & Time (s) & GIC & TP & FP & FN & F1 & MCC & Within-row F1 \\
@@ -598,7 +638,7 @@ Problem & Method & Selection & Time (s) & GIC & TP & FP & FN & F1 & MCC & Within
 \caption{\label{tab:deco} Nonnegative identity-link Poisson spike-train deconvolution ($n = p = 10{,}000$, 1,000 true peaks). \pkg{L0glm} fits the exact Poisson likelihood natively (4 OpenMP threads for multichannel); LASSO/group-LASSO competitors use weighted-Gaussian approximations via \pkg{glmnet} over 10-value paths (4 parallel workers for CV), all scored under the identical exact Poisson GIC.}
 \end{table}
 
-Table~\ref{tab:deco} and Figure~\ref{fig:deco} confirm the theoretical prediction dramatically. On the 226-channel chromatogram, \pkg{L0glm} recovers 944 of 1,000 true peaks with only 11 false positives (peak F1 = 0.966, MCC = 0.962, within-row spectral F1 = 0.912, coefficient $R^2 = 0.9968$) in 11.06\,s. Even the strongest competing workflow---GIC-tuned relaxed group LASSO---requires 906.34\,s (82$\times$ slower) yet still produces 309 false-positive peaks (28$\times$ more false positives, F1 = 0.820), while 5-fold CV relaxed group LASSO takes 3,199.62\,s (289$\times$ slower) with 502 false positives.
+Table~\ref{tab:deco} and Figure~\ref{fig:deco} give the corresponding empirical comparison. On the 226-channel chromatogram, \pkg{L0glm} recovers 944 of 1,000 true peaks with only 11 false positives (peak F1 = 0.966, MCC = 0.962, within-row spectral F1 = 0.912, coefficient $R^2 = 0.9968$) in 11.06\,s. Even the strongest competing workflow---GIC-tuned relaxed group LASSO---requires 906.34\,s (82$\times$ slower) yet still produces 309 false-positive peaks (28$\times$ more false positives, F1 = 0.820), while 5-fold CV relaxed group LASSO takes 3,199.62\,s (289$\times$ slower) with 502 false positives.
 
 \begin{figure}[p!]
 \centering
@@ -660,7 +700,28 @@ On the 80\,GB backing file, \pkg{L0glm} streams directly over the native \pkg{bi
 
 \subsection{Post-selection coverage diagnostics} \label{sec:bench_coverage}
 
-To characterize the frequentist behavior of conditional posterior intervals (\code{summary(fit, inference = "posterior")}) under severe predictor correlation, we ran 200 single-channel ($n = p = 1{,}000$, 100 peaks) and 100 three-channel ($n = p = 500$, 50 shared peaks) nonnegative GIC-preset deconvolution replicates (2,000 posterior draws per fit). Conditioning on exact support recovery yields 95\% credible-interval coverage of 74.0\% (single-channel Poisson), 81.8\% (single-channel Gaussian, estimated variance), 86.2\% (three-channel Poisson), and 91.4\% (three-channel Gaussian, estimated variance), compared with 94.2\%--95.3\% for oracle true-support reference fits. As expected from post-selection inference theory \citep{Leeb2008}, omitted closely spaced peaks and adaptive shrinkage slightly depress nominal coverage near detection thresholds; users should interpret conditional posterior intervals as uncertainty summaries within the selected model and pair them with \code{inference = "bootstrap"} selection frequencies when assessing support stability.
+To characterize the frequentist behavior of conditional posterior intervals (\code{summary(fit, inference = "posterior")}) under severe predictor correlation, we examined 200 single-channel ($n = p = 1{,}000$, 100 peaks) and 100 three-channel ($n = p = 500$, 50 shared peaks) nonnegative GIC-preset deconvolution replicates (2,000 posterior draws per fit). Within each replicate we calculated the fraction of selected, truly nonzero coefficients whose nominal 95\% interval covered the generating value, then averaged the fractions over replicates with at least one such coefficient. This gives 74.0\% (single-channel Poisson), 81.8\% (single-channel Gaussian, estimated variance), 86.2\% (three-channel Poisson), and 91.4\% (three-channel Gaussian, estimated variance), compared with 94.2\%--95.3\% for oracle fits given the true support. Missed peaks are absent from this denominator. In the single-channel Poisson experiment, the mean fraction of \emph{all} true peaks both selected and covered was only 62.3\%, with mean recall of 84.2\%. The experiment neither requires an exactly recovered support nor measures simultaneous coverage of all true peaks. The shortfall can be substantial \citep{Leeb2008}. The intervals describe uncertainty within the fitted model. Users can inspect selection frequencies from \code{inference = "bootstrap"} separately to assess stability.
+
+\paragraph{Which event is being conditioned on?}
+The inequalities in Equation~\ref{eq:mip} concern decisions in coefficient
+space. Selective inference asks which response vectors would have led to
+the same selection. For a fixed-design Gaussian LASSO at fixed tuning,
+with the usual uniqueness and rank conditions, a particular active set
+and sign pattern give affine inequalities in the response. The polyhedral
+lemma then yields a truncated Gaussian law for a contrast after also
+conditioning on its orthogonal complement \citep{Lee2016}. To see why
+this calculation cannot simply be transferred to best subset selection,
+take homoscedastic Gaussian data with known variance $\sigma^2$, no
+coefficient constraints, zero offset and unit weights. Let $P_S$ project
+onto the mandatory predictors and the optional columns in $S$. A globally
+optimal subset $S$ must beat every competitor $T$, so
+\begin{equation}\label{eq:selection-region}
+ y^\top(P_S-P_T)y\ \geq\ \lambda\sigma^2(|S|-|T|)\qquad\text{for all }T.
+\end{equation}
+This follows by subtracting the two minimized residual sums of squares.
+These are generally quadratic regions, with ties requiring a selection
+rule. A screened, iterative search can have a different selection event
+again. Neither of these events enters the posterior calculation above.
 
 %% ============================================================================
 \section{Summary and discussion} \label{sec:discussion}
@@ -668,7 +729,7 @@ To characterize the frequentist behavior of conditional posterior intervals (\co
 
 The \pkg{L0glm} package provides a unified, scalable \proglang{R}/\proglang{C++17} framework for $L_0$- and grouped $L_0$-penalized generalized linear modeling. By calibrating inverse-square adaptive ridge weights with the exact $1/4$ threshold factor inside IRLS and pairing the solver with high-dimensional GIC presets, Rademacher-probe dispersion initialization, criterion-checked local support refinement, and \proglang{OpenMP} ISIS screening, \pkg{L0glm} delivers accurate support recovery in a single call across ordinary GLMs, negative binomial, multinomial CLR, and Cox survival models. Across high-dimensional correlated designs, million-predictor matrices, strongly collinear multichannel GC--MS deconvolution, and 80\,GB out-of-core files, \pkg{L0glm} consistently combines substantial speedups with drastically lower false-positive rates than $L_1$-based competitors.
 
-Several limitations merit note. First, like other scalable nonconvex and splicing solvers (\pkg{L0Learn}, \pkg{abess}, \pkg{ncvreg}), adaptive-ridge IRLS with bounded local search returns a criterion-verified local optimum rather than a global certificate. Second, on correlated unequal-size predictor groups in logistic regression, parameter-count GIC can be conservative relative to cross-validation (which remains directly available via \code{l0glmTune(..., tune = "cv")}). Third, while \code{l0glmData()} eliminates RAM bottlenecks during screening, full-design unscreened IRLS on arbitrarily large tall matrices still requires a dedicated out-of-core linear solver.
+Several limitations merit note. First, like other scalable nonconvex and splicing solvers (\pkg{L0Learn}, \pkg{abess}, \pkg{ncvreg}), adaptive-ridge IRLS with bounded local search checks the available moves against the criterion without certifying a global optimum. Second, on correlated unequal-size predictor groups in logistic regression, parameter-count GIC can be conservative relative to cross-validation (which remains directly available via \code{l0glmTune(..., tune = "cv")}). Third, while \code{l0glmData()} eliminates RAM bottlenecks during screening, full-design unscreened IRLS on arbitrarily large tall matrices still requires a dedicated out-of-core linear solver.
 
 Finally, \pkg{L0glm} serves as the sparse discovery backbone for a broader suite of penalized-likelihood structured factorization packages: \pkg{logconNMF} \citep{Wenseleers2026logconNMF} builds on \pkg{L0glm}'s grouped PSF deconvolution to estimate component-specific hard log-concave profiles and automatic rank across single- and multi-sample recordings, \pkg{GCMSprime} \citep{Wenseleers2026GCMSprime} wraps these engines into an automated GC--MS quantification and library-identification pipeline, and \pkg{autoGMF} \citep{Wenseleers2026autoGMF} extends automatic rank-penalized exponential-family inference to general unconstrained, sparse, and nonnegative matrix factorizations.
 
@@ -676,7 +737,7 @@ Finally, \pkg{L0glm} serves as the sparse discovery backbone for a broader suite
 \section*{Computational details}
 %% ============================================================================
 
-All live \proglang{R} outputs and vector figures in Sections~\ref{sec:methodology}--\ref{sec:benchmarks} were generated dynamically via \pkg{knitr} using \pkg{L0glm} version 0.2.0.9007 under R version 4.5.0 (2025-04-11 ucrt) on \code{x86_64-w64-mingw32}. The complete package source, unit tests, documentation, and benchmark reproduction scripts are openly available under the GPL ($\ge 2$) license at \url{https://github.com/tomwenseleers/L0glm} and \url{https://tomwenseleers.github.io/L0glm/}.
+All live \proglang{R} outputs and vector figures in Sections~\ref{sec:methodology}--\ref{sec:benchmarks} were generated dynamically via \pkg{knitr} using \pkg{L0glm} version 0.2.0.9009 under R version 4.5.1 (2025-06-13 ucrt) on \code{x86_64-w64-mingw32}. The complete package source, unit tests, documentation, and benchmark reproduction scripts are openly available under the GPL ($\ge 2$) license at \url{https://github.com/tomwenseleers/L0glm} and \url{https://tomwenseleers.github.io/L0glm/}.
 
 %% ============================================================================
 \section*{Acknowledgments}
