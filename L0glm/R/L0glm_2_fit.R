@@ -1639,8 +1639,8 @@ L0glm_set_thread_count <- function(nthreads) {
 L0glm_restore_thread_count <- function(state) {
   if (is.null(state)) return(invisible(NULL))
   present <- !is.na(state$env)
-  Sys.unsetenv(names(state$env)[!present])
-  do.call(Sys.setenv, as.list(state$env[present]))
+  if (any(!present)) Sys.unsetenv(names(state$env)[!present])
+  if (any(present)) do.call(Sys.setenv, as.list(state$env[present]))
   l0glm_threads_cpp(state$threads$blas, state$threads$openmp)
   invisible(NULL)
 }
