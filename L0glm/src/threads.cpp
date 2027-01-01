@@ -80,7 +80,8 @@ struct BlasThreads {
   int count() const { return wide.available() ? wide.count() : standard.count(); }
 
   void change(int previous, int requested) const {
-    if (previous == NA_INTEGER || requested <= 0 || previous == requested) return;
+    if (!available() || requested <= 0) return;
+    if (previous != NA_INTEGER && previous == requested) return;
     if (wide.available()) wide.set(requested);
     else standard.set(requested);
   }
@@ -130,9 +131,11 @@ BlasThreads r_blas_threads() {
       const auto api = find_thread_api(library);
       // The module remains loaded by R after releasing our temporary reference.
       dlclose(library);
-      return api;
+      if (api.available()) return api;
     }
   }
+  const auto api_def = find_thread_api(RTLD_DEFAULT);
+  if (api_def.available()) return api_def;
 #endif
   return {};
 }
