@@ -1,7 +1,19 @@
-bibentry("Manual",
-  title = "L0glm: Scalable L\u2080 and Grouped L\u2080-Penalized Variable Selection for Generalized Linear Models",
-  author = c(person("Tom", "Wenseleers"), person("Laura", "Lanzas"),
-    person("Christophe", "Vanderaa")),
-  year = "2026",
-  note = paste("R package version", meta$Version),
-  url = "https://tomwenseleers.github.io/L0glm/")
+citHeader("To cite L0glm in publications, please cite the R package and/or the accompanying preliminary manuscript draft:")
+
+bibentry(
+  bibtype = "Manual",
+  title   = paste(meta$Package, meta$Title, sep = ": "),
+  author  = c(person("Tom", "Wenseleers"), person("Laura", "Lanzas"), person("Christophe", "Vanderaa")),
+  year    = "2026",
+  note    = paste("R package version", meta$Version),
+  url     = "https://tomwenseleers.github.io/L0glm/"
+)
+
+bibentry(
+  bibtype      = "Misc",
+  title        = "L0glm: Scalable L0- and Grouped L0-Penalized Generalized Linear Models in R",
+  author       = c(person("Tom", "Wenseleers"), person("Laura", "Lanzas"), person("Christophe", "Vanderaa")),
+  year         = "2026",
+  howpublished = "Preliminary manuscript draft, KU Leuven",
+  url          = "https://github.com/tomwenseleers/L0glm/blob/master/L0glm-paper/L0glm.pdf"
+)

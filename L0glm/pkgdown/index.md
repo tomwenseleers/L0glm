@@ -211,17 +211,37 @@ and relax around strong ones.
 
 ## Citation
 
-An article describing the methods implemented in L0glm is in preparation.
-If you use the package before the article is formally published, we would
-appreciate a citation to the package:
+To cite **L0glm** in publications, please use the software citation and/or the accompanying preliminary manuscript draft (also available via `citation("L0glm")` in R and on the [Authors and Citation](https://tomwenseleers.github.io/L0glm/authors.html#citation) page):
 
-Wenseleers T, Lanzas L, Vanderaa C (2026).
-*L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models*.
-R package version 0.2.0.9009,
-<https://tomwenseleers.github.io/L0glm/>.
+**Author(s):** Tom Wenseleers, Laura Lanzas, Christophe Vanderaa (KU Leuven)
 
-The [Authors and Citation page](authors.html#citation) also provides the
-citation in BibTeX format.
+**R package:**
+
+> Wenseleers T, Lanzas L, Vanderaa C (2026). *L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models*. R package version 0.2.0.9009, <https://tomwenseleers.github.io/L0glm/>.
+
+```bibtex
+@Manual{l0glm_pkg,
+  title  = {L0glm: Scalable L₀ and Grouped L₀-Penalized Variable Selection for Generalized Linear Models},
+  author = {Tom Wenseleers and Laura Lanzas and Christophe Vanderaa},
+  year   = {2026},
+  note   = {R package version 0.2.0.9009},
+  url    = {https://tomwenseleers.github.io/L0glm/}
+}
+```
+
+**Preliminary manuscript draft (tentative title):**
+
+> Wenseleers T, Lanzas L, Vanderaa C (2026). *L0glm: Scalable L0- and Grouped L0-Penalized Generalized Linear Models in R*. Preliminary manuscript draft, KU Leuven. Available at <https://github.com/tomwenseleers/L0glm/blob/master/L0glm-paper/L0glm.pdf>.
+
+```bibtex
+@Misc{l0glm_paper,
+  title        = {L0glm: Scalable L0- and Grouped L0-Penalized Generalized Linear Models in R},
+  author       = {Tom Wenseleers and Laura Lanzas and Christophe Vanderaa},
+  year         = {2026},
+  howpublished = {Preliminary manuscript draft, KU Leuven},
+  url          = {https://github.com/tomwenseleers/L0glm/blob/master/L0glm-paper/L0glm.pdf}
+}
+```
 
 ## Acknowledgements
 
